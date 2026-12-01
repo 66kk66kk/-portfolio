@@ -3,13 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>COMMISSION | KIM SUNG HO 3D & Virtual TA</title>
+    <title>KIM SUNG HO | 3D & Virtual Technical Artist</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@700;900&family=Pretendard:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&family=Pretendard:wght@100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Scripts -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -23,275 +29,960 @@
                         brand: {
                             neon: '#deff9a',
                             dark: '#050505',
-                            card: '#0c0c0c',
-                            border: '#1f1f1f',
+                            card: '#0a0a0a',
+                            border: '#1a1a1a',
                         }
                     }
                 }
             }
         }
     </script>
+
     <style>
-        body { background-color: #050505; color: #f5f5f5; }
+        body { background-color: #050505; color: #f5f5f5; cursor: default; overflow-x: hidden; }
+        ::-webkit-scrollbar { display: none; }
+
+        /* Custom Cursor */
+        #cursor-dot {
+            position: fixed; top: 0; left: 0; width: 8px; height: 8px;
+            background-color: #deff9a; border-radius: 50%;
+            transform: translate(-50%, -50%); z-index: 9999; pointer-events: none;
+        }
+        #cursor-outline {
+            position: fixed; top: 0; left: 0; width: 40px; height: 40px;
+            border: 1px solid rgba(222, 255, 154, 0.4); border-radius: 50%;
+            transform: translate(-50%, -50%); z-index: 9998; pointer-events: none;
+            transition: width 0.4s cubic-bezier(0.23, 1, 0.32, 1), height 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @media (pointer: coarse) {
+            #cursor-dot, #cursor-outline { display: none !important; }
+        }
+
         .grid-bg {
+            position: absolute; inset: 0;
             background-image: linear-gradient(rgba(222, 255, 154, 0.03) 1px, transparent 1px),
                               linear-gradient(90deg, rgba(222, 255, 154, 0.03) 1px, transparent 1px);
-            background-size: 48px 48px;
+            background-size: 50px 50px;
+            mask-image: radial-gradient(circle at center, black, transparent 80%);
+            z-index: -1;
         }
+
+        .noise-overlay {
+            position: fixed; inset: 0;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.03; pointer-events: none; z-index: 50;
+        }
+
+        .reveal-mask { overflow: hidden; display: block; }
+        .reveal-text { display: block; transform: translateY(110%); }
+
+        .video-card { transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .video-wrapper { 
+            position: relative; overflow: hidden; border-radius: 20px; 
+            border: 1px solid #1a1a1a; background: #0a0a0a;
+            aspect-ratio: 16/9; cursor: pointer;
+        }
+        .video-wrapper:hover { border-color: #deff9a; }
+        
+        .play-btn {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+            width: 80px; height: 80px; background: rgba(222, 255, 154, 0.9);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            color: #000; font-size: 24px; opacity: 0; transition: all 0.4s ease;
+        }
+        .video-wrapper:hover .play-btn { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+        .tag {
+            padding: 4px 12px; border-radius: 100px; font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .magnetic-wrap { display: inline-block; transition: transform 0.3s ease-out; }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #deff9a 0%, #a7f3d0 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .scroll-progress {
+            position: fixed; top: 0; left: 0; width: 0%; height: 3px;
+            background: #deff9a; z-index: 100;
+        }
+
+        .mask-vertical {
+            mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+        }
+
+        a, button, .hover-trigger, .cursor-pointer { cursor: pointer; }
     </style>
 </head>
 <body class="antialiased">
 
-    <!-- Navigation -->
-    <nav class="fixed top-0 w-full z-40 px-6 py-5 flex justify-between items-center bg-black/70 backdrop-blur-md border-b border-white/10">
-        <a href="./index.html" class="font-urbanist font-black text-xl tracking-tighter flex items-center gap-3 hover:opacity-80 transition">
-            <span>KSH<span class="text-brand-neon">.</span></span>
-            <span class="text-xs font-sans font-bold text-stone-400 border-l border-white/20 pl-3">← 메인 포트폴리오</span>
-        </a>
-        <div class="flex items-center gap-6 text-xs font-bold uppercase tracking-wider">
-            <a href="#services" class="hidden md:inline hover:text-brand-neon transition">서비스 · 단가</a>
-            <a href="#samples" class="hidden md:inline hover:text-brand-neon transition">작업 샘플</a>
-            <a href="#process" class="hidden md:inline hover:text-brand-neon transition">진행 절차</a>
-            <a href="#order" class="px-4 py-2 rounded-full bg-brand-neon text-black font-black hover:bg-white transition">의뢰 문의</a>
+    <div class="scroll-progress" id="progress-bar"></div>
+    <div id="cursor-dot"></div>
+    <div id="cursor-outline"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- 1. Navigation -->
+    <nav class="fixed top-0 w-full z-40 px-6 py-6 flex justify-between items-center bg-black/50 backdrop-blur-md border-b border-white/5">
+        <a href="#" class="font-urbanist font-black text-2xl tracking-tighter hover-trigger">KSH<span class="text-brand-neon">.</span></a>
+        <div class="flex items-center gap-6 text-xs md:text-sm font-bold uppercase tracking-widest">
+            <div class="hidden md:flex gap-6 items-center">
+                <a href="#showreel" class="hover-trigger transition-opacity hover:opacity-60 text-brand-neon">Showreel</a>
+                <a href="#3d-viewer" class="hover-trigger transition-opacity hover:opacity-60">3D Character</a>
+                <a href="#works" class="hover-trigger transition-opacity hover:opacity-60">Works</a>
+                <a href="#booth-assets" class="hover-trigger transition-opacity hover:opacity-60">Commercial</a>
+                <a href="#about" class="hover-trigger transition-opacity hover:opacity-60">Process</a>
+                <a href="#contact" class="hover-trigger transition-opacity hover:opacity-60">Contact</a>
+            </div>
+            <a href="./commission.html" class="hover-trigger px-4 py-2 rounded-full bg-brand-neon text-black font-black text-[11px] tracking-wider hover:bg-white transition-colors">
+                외주 · 커미션
+            </a>
         </div>
     </nav>
 
-    <!-- Hero -->
-    <header class="pt-36 pb-20 px-6 grid-bg border-b border-brand-border">
-        <div class="max-w-5xl mx-auto text-center">
-            <span class="inline-block px-4 py-1.5 rounded-full bg-brand-neon/10 border border-brand-neon/30 text-brand-neon text-xs font-black tracking-widest uppercase mb-6">
-                Open for Commissions & B2B Outsourcing
-            </span>
-            <h1 class="text-4xl md:text-6xl font-black leading-tight mb-6">
-                버튜버 · VRChat<br>
-                <span class="text-brand-neon">3D 아바타 셋업 & 커스텀 기믹 외주</span>
+    <!-- 2. Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center px-6 overflow-hidden pt-20">
+        <div class="grid-bg"></div>
+        <div id="hero-glow" class="absolute w-[800px] h-[800px] bg-brand-neon/5 blur-[150px] rounded-full pointer-events-none transition-transform duration-1000 ease-out"></div>
+        
+        <div class="w-full max-w-7xl mx-auto flex flex-col items-center text-center mt-10">
+            <div class="reveal-mask mb-8">
+                <span class="reveal-text text-brand-neon text-xs font-black tracking-[0.3em] uppercase bg-brand-neon/10 py-2 px-6 rounded-full border border-brand-neon/20">
+                    3D Asset · Virtual Pipeline · Motion Graphics
+                </span>
+            </div>
+            
+            <h1 class="text-[clamp(3rem,14vw,170px)] leading-[0.85] font-black tracking-tighter uppercase font-urbanist mb-10">
+                <div class="reveal-mask"><span class="reveal-text">KIM SUNG</span></div>
+                <div class="reveal-mask"><span class="reveal-text text-brand-neon">HO<span class="text-white">.</span></span></div>
             </h1>
-            <p class="text-stone-400 text-base md:text-lg max-w-2xl mx-auto leading-relaxed mb-10">
-                모델링부터 Unity 최적화, Modular Avatar 원클릭 패키징, Warudo 방송 연동까지.<br class="hidden md:block">
-                BOOTH 상용 에셋 7종을 직접 개발·출시한 테크니컬 아티스트가 안정적으로 제작해 드립니다.
-            </p>
-            <div class="flex flex-wrap justify-center gap-4">
-                <a href="#order" class="px-8 py-4 rounded-full bg-brand-neon text-black font-black text-sm hover:bg-white transition">
-                    <i class="fa-solid fa-paper-plane mr-2"></i>견적 · 작업 문의하기
-                </a>
-                <a href="https://nurigam.booth.pm/" target="_blank" rel="noopener noreferrer" class="px-8 py-4 rounded-full bg-brand-card border border-white/15 text-white font-bold text-sm hover:border-brand-neon transition">
-                    <i class="fa-solid fa-store mr-2 text-brand-neon"></i>BOOTH 상용작 보기
-                </a>
-            </div>
-        </div>
-    </header>
+            
+            <div class="max-w-2xl gs-fade">
+                <p class="text-stone-400 text-lg md:text-xl font-medium leading-relaxed mb-8">
+                    블렌더 모델링·리깅부터 유니티 실시간 기믹(VRChat·Warudo) 및 모션 그래픽까지,<br class="hidden md:block">
+                    <span class="text-white">기획과 상용화 전 공정을 완수하는 3D 테크니컬 아티스트입니다.</span>
+                </p>
 
-    <!-- Services & Pricing -->
-    <section class="py-24 px-6" id="services">
-        <div class="max-w-6xl mx-auto">
-            <div class="text-center mb-16">
-                <span class="text-brand-neon text-xs font-black tracking-widest uppercase">Services & Pricing</span>
-                <h2 class="text-3xl md:text-4xl font-black mt-2">의뢰 가능 서비스 및 기준 단가</h2>
-                <p class="text-stone-400 text-sm mt-3">작업 난이도와 기믹 수에 따라 상담 후 정확한 견적을 안내해 드립니다.</p>
-            </div>
-
-            <div class="grid md:grid-cols-3 gap-6">
-                <!-- Service 1 -->
-                <div class="p-8 rounded-3xl bg-brand-card border border-brand-border hover:border-brand-neon/60 transition flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-center mb-6">
-                            <span class="px-3 py-1 rounded-full bg-brand-neon/10 text-brand-neon text-[11px] font-black">가장 빠른 납품</span>
-                            <span class="text-xs text-stone-500 font-bold">약 3~7일</span>
-                        </div>
-                        <h3 class="text-2xl font-bold mb-2">VRChat · Warudo<br>3D 소품 & 기믹 제작</h3>
-                        <p class="text-3xl font-urbanist font-black text-brand-neon my-5">80,000원 ~</p>
-                        <ul class="space-y-3 text-sm text-stone-300 mb-8">
-                            <li><i class="fa-solid fa-check text-brand-neon mr-2"></i>커스텀 3D 소품 모델링 + lilToon 텍스처</li>
-                            <li><i class="fa-solid fa-check text-brand-neon mr-2"></i>Modular Avatar 원클릭 적용 프리팹 제공</li>
-                            <li><i class="fa-solid fa-check text-brand-neon mr-2"></i>토글·PhysBone·파티클·사운드 기믹 연동</li>
-                            <li><i class="fa-solid fa-check text-brand-neon mr-2"></i>Warudo 투척·리액션 블루프린트(.warudobp) 제작</li>
-                            <li class="text-stone-500 text-xs pt-2">* 기존 소품에 기믹/MA 세팅만 추가 시 50,000원~</li>
-                        </ul>
-                    </div>
-                    <a href="#order" class="w-full py-3.5 rounded-xl bg-white/5 border border-white/10 text-center text-sm font-bold hover:bg-brand-neon hover:text-black transition">
-                        소품 · 기믹 문의하기
-                    </a>
-                </div>
-
-                <!-- Service 2 (Recommended) -->
-                <div class="p-8 rounded-3xl bg-gradient-to-b from-[#13180c] to-brand-card border-2 border-brand-neon/60 shadow-[0_0_40px_rgba(222,255,154,0.08)] flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-center mb-6">
-                            <span class="px-3 py-1 rounded-full bg-brand-neon text-black text-[11px] font-black">버튜버 추천</span>
-                            <span class="text-xs text-stone-400 font-bold">약 7~14일</span>
-                        </div>
-                        <h3 class="text-2xl font-bold mb-2">버추얼 아바타 셋업 &<br>Warudo 방송 최적화</h3>
-                        <p class="text-3xl font-urbanist font-black text-brand-neon my-5">200,000원 ~</p>
-                        <ul class="space-y-3 text-sm text-stone-200 mb-8">
-                            <li><i class="fa-solid fa-check text-brand-neon mr-2"></i>보유 FBX/VRM 아바타 Unity 리깅·머티리얼 세팅</li>
-                            <li><i class="fa-solid fa-check text-brand-neon mr-2"></i>페이셜 트래킹(표정 블렌드쉐이프) 정밀 조정</li>
-                            <li><i class="fa-solid fa-check text-brand-neon mr-2"></i>머리카락·의상 PhysBone / SpringBone 물리 최적화</li>
-                            <li><i class="fa-solid fa-check text-brand-neon mr-2"></i>Warudo 리얼타임 방송 씬·조명·단축키 연동</li>
-                            <li class="text-stone-400 text-xs pt-2">* 의상 추가 장착·최적화 단독 의뢰 가능</li>
-                        </ul>
-                    </div>
-                    <a href="#order" class="w-full py-3.5 rounded-xl bg-brand-neon text-black text-center text-sm font-black hover:bg-white transition">
-                        아바타 셋업 문의하기
-                    </a>
-                </div>
-
-                <!-- Service 3 -->
-                <div class="p-8 rounded-3xl bg-brand-card border border-brand-border hover:border-brand-neon/60 transition flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-center mb-6">
-                            <span class="px-3 py-1 rounded-full bg-white/10 text-stone-200 text-[11px] font-black">방송 브랜딩</span>
-                            <span class="text-xs text-stone-500 font-bold">약 5~10일</span>
-                        </div>
-                        <h3 class="text-2xl font-bold mb-2">3D 버추얼 티저 ·<br>방송 대기화면 & 모션</h3>
-                        <p class="text-3xl font-urbanist font-black text-brand-neon my-5">150,000원 ~</p>
-                        <ul class="space-y-3 text-sm text-stone-300 mb-8">
-                            <li><i class="fa-solid fa-check text-brand-neon mr-2"></i>버튜버 데뷔 티저 · 신의상 공개 3D 쇼케이스</li>
-                            <li><i class="fa-solid fa-check text-brand-neon mr-2"></i>3D 루프 애니메이션 방송 대기화면(OBS용)</li>
-                            <li><i class="fa-solid fa-check text-brand-neon mr-2"></i>키네틱 타이포그래피 · 트랜지션 편집 (Premiere)</li>
-                            <li><i class="fa-solid fa-check text-brand-neon mr-2"></i>Blender 물리 시뮬레이션 FX 연출 포함</li>
-                            <li class="text-stone-500 text-xs pt-2">* 영상 길이(15초/30초/60초)별 맞춤 견적</li>
-                        </ul>
-                    </div>
-                    <a href="#order" class="w-full py-3.5 rounded-xl bg-white/5 border border-white/10 text-center text-sm font-bold hover:bg-brand-neon hover:text-black transition">
-                        영상 · 모션 문의하기
-                    </a>
+                <!-- Recruiter Quick Summary Badges -->
+                <div class="flex flex-wrap justify-center gap-2.5 text-[11px] font-bold text-stone-300">
+                    <span class="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10"><i class="fa-solid fa-check text-brand-neon mr-1.5"></i>BOOTH 상용 3D 에셋 7종 출시</span>
+                    <span class="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10"><i class="fa-solid fa-check text-brand-neon mr-1.5"></i>Blender · Unity · Warudo 원스톱</span>
+                    <span class="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10"><i class="fa-solid fa-check text-brand-neon mr-1.5"></i>Modular Avatar · PhysBone 최적화</span>
                 </div>
             </div>
-        </div>
-    </section>
 
-    <!-- Verified Samples -->
-    <section class="py-20 px-6 bg-[#080808] border-y border-brand-border" id="samples">
-        <div class="max-w-6xl mx-auto">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4">
-                <div>
-                    <span class="text-brand-neon text-xs font-black tracking-widest uppercase">Verified Samples</span>
-                    <h2 class="text-3xl font-black mt-2">실제 제작 레퍼런스</h2>
-                </div>
-                <a href="./index.html#works" class="text-xs font-bold text-stone-400 hover:text-brand-neon transition">전체 포트폴리오 보기 →</a>
-            </div>
-
-            <div class="grid md:grid-cols-3 gap-6">
-                <a href="https://youtu.be/EsTZYuJ5cZ8" target="_blank" rel="noopener noreferrer" class="group block rounded-2xl overflow-hidden bg-brand-card border border-brand-border hover:border-brand-neon transition">
-                    <div class="aspect-video bg-cover bg-center relative" style="background-image: url('https://img.youtube.com/vi/EsTZYuJ5cZ8/hqdefault.jpg');">
-                        <div class="absolute inset-0 bg-black/40 group-hover:bg-black/10 transition flex items-center justify-center">
-                            <span class="w-12 h-12 rounded-full bg-brand-neon text-black flex items-center justify-center"><i class="fa-solid fa-play ml-0.5"></i></span>
-                        </div>
-                    </div>
-                    <div class="p-5">
-                        <span class="text-[10px] font-black text-teal-400 uppercase">Avatar Pipeline</span>
-                        <h4 class="font-bold text-base mt-1">실시간 버추얼 아바타 셋업 시연</h4>
-                    </div>
-                </a>
-
-                <a href="https://nurigam.booth.pm/" target="_blank" rel="noopener noreferrer" class="group block rounded-2xl overflow-hidden bg-brand-card border border-brand-border hover:border-brand-neon transition">
-                    <div class="aspect-video bg-gradient-to-br from-[#17210c] to-black flex flex-col items-center justify-center p-6 text-center">
-                        <i class="fa-solid fa-bow-arrow text-3xl text-brand-neon mb-3"></i>
-                        <span class="font-urbanist font-black text-xl text-white">BOOTH 7 ASSETS</span>
-                        <span class="text-xs text-stone-400 mt-1">조선 각궁 · 보부상 · 수정과 외 4종</span>
-                    </div>
-                    <div class="p-5">
-                        <span class="text-[10px] font-black text-brand-neon uppercase">Commercial Props</span>
-                        <h4 class="font-bold text-base mt-1">VRChat · Warudo 상용 기믹 에셋</h4>
-                    </div>
-                </a>
-
-                <a href="https://youtu.be/P8ZCVqonuC0" target="_blank" rel="noopener noreferrer" class="group block rounded-2xl overflow-hidden bg-brand-card border border-brand-border hover:border-brand-neon transition">
-                    <div class="aspect-video bg-cover bg-center relative" style="background-image: url('https://img.youtube.com/vi/P8ZCVqonuC0/hqdefault.jpg');">
-                        <div class="absolute inset-0 bg-black/40 group-hover:bg-black/10 transition flex items-center justify-center">
-                            <span class="w-12 h-12 rounded-full bg-brand-neon text-black flex items-center justify-center"><i class="fa-solid fa-play ml-0.5"></i></span>
-                        </div>
-                    </div>
-                    <div class="p-5">
-                        <span class="text-[10px] font-black text-brand-neon uppercase">Motion Graphics</span>
-                        <h4 class="font-bold text-base mt-1">3D 모션 그래픽 & 영상 편집 시연</h4>
-                    </div>
+            <div class="mt-14 gs-fade">
+                <a href="#showreel" class="animate-bounce text-brand-neon text-2xl inline-block hover-trigger">
+                    <i class="fa-solid fa-chevron-down"></i>
                 </a>
             </div>
         </div>
     </section>
 
-    <!-- Process & Policy -->
-    <section class="py-24 px-6" id="process">
+    <!-- 3. Main Showreel Section -->
+    <section class="py-20 px-6 relative z-10" id="showreel">
+        <div class="max-w-7xl mx-auto gs-fade">
+            <div class="text-center mb-8">
+                <span class="text-brand-neon font-black tracking-[0.2em] md:tracking-[0.3em] text-[10px] md:text-xs uppercase border border-brand-neon/30 px-4 py-2 rounded-full">Technical Artist Showreel</span>
+            </div>
+            
+            <div class="video-card group cursor-pointer" onclick="playVideo(this, 'KDC5AfLdARI')">
+                <div class="video-wrapper w-full aspect-video rounded-2xl md:rounded-[2rem] overflow-hidden shadow-[0_0_30px_rgba(222,255,154,0.08)] border border-brand-neon/30 relative bg-stone-900">
+                    <div class="absolute inset-0 bg-cover bg-center opacity-70 group-hover:opacity-100 transition-opacity duration-700" style="background-image: url('https://img.youtube.com/vi/KDC5AfLdARI/maxresdefault.jpg'), url('https://img.youtube.com/vi/KDC5AfLdARI/hqdefault.jpg');"></div>
+                    <div class="absolute inset-0 bg-black/40 group-hover:bg-black/10 transition-colors duration-500"></div>
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center pointer-events-none w-full">
+                        <div class="w-16 h-16 md:w-28 md:h-28 bg-brand-neon text-black rounded-full flex items-center justify-center text-2xl md:text-4xl mb-4 md:mb-6 group-hover:scale-110 transition-transform duration-500 shadow-[0_0_40px_rgba(222,255,154,0.4)]">
+                            <i class="fa-solid fa-play ml-1 md:ml-2"></i>
+                        </div>
+                        <h2 class="text-white font-urbanist font-black tracking-[0.1em] md:tracking-[0.3em] text-xl md:text-4xl drop-shadow-2xl text-center">PLAY SHOWREEL</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 md:mt-8 flex flex-wrap justify-center gap-2 md:gap-3">
+                <span class="px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-stone-900 border border-white/10 text-stone-300 text-[9px] md:text-[11px] font-bold tracking-widest uppercase shadow-lg"><i class="fa-solid fa-cubes mr-1 md:mr-2 text-brand-neon"></i>Blender</span>
+                <span class="px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-stone-900 border border-white/10 text-stone-300 text-[9px] md:text-[11px] font-bold tracking-widest uppercase shadow-lg"><i class="fa-solid fa-video mr-1 md:mr-2 text-brand-neon"></i>Premiere Pro</span>
+                <span class="px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-stone-900 border border-white/10 text-stone-300 text-[9px] md:text-[11px] font-bold tracking-widest uppercase shadow-lg"><i class="fa-solid fa-wand-magic-sparkles mr-1 md:mr-2 text-brand-neon"></i>Motion Graphics</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Interactive 3D Character -->
+    <section class="py-20 px-6 relative z-10 bg-brand-card/50" id="3d-viewer">
+        <div class="max-w-7xl mx-auto gs-fade">
+            <div class="text-center mb-8">
+                <span class="text-brand-neon font-black tracking-[0.2em] md:tracking-[0.3em] text-[10px] md:text-xs uppercase border border-brand-neon/30 px-4 py-2 rounded-full">Interactive 3D Character</span>
+            </div>
+            
+            <div class="w-full h-[500px] md:h-[750px] rounded-2xl md:rounded-[2rem] border border-brand-border bg-[#111] relative overflow-hidden shadow-2xl gs-fade cursor-grab active:cursor-grabbing">
+                
+                <!-- TA Control Panel (좌측 상단) -->
+                <div class="absolute top-4 left-4 md:top-6 md:left-6 z-30 flex flex-col gap-2 w-[165px] md:w-[210px]">
+                    <div class="text-brand-neon text-[9px] md:text-[10px] font-black uppercase tracking-widest px-1 drop-shadow-md mb-1"><i class="fa-solid fa-sliders mr-1"></i> TA Control Panel</div>
+                    
+                    <div class="hidden flex-col gap-2" id="anim-container">
+                        <div class="relative">
+                            <select id="anim-select" class="w-full bg-black/80 backdrop-blur-md border border-brand-neon/30 text-brand-neon text-[10px] md:text-xs font-bold px-3 py-2 rounded-lg shadow-lg outline-none appearance-none cursor-pointer hover:border-brand-neon/80 transition-colors">
+                            </select>
+                            <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-brand-neon/50 text-[10px] pointer-events-none"></i>
+                        </div>
+                        
+                        <button id="anim-play-btn" class="bg-black/80 backdrop-blur-md border border-brand-neon/50 text-brand-neon text-[10px] md:text-[11px] font-bold px-2 py-2 rounded-lg shadow-lg hover:bg-brand-neon hover:text-black transition-all flex items-center justify-center gap-1.5 w-full opacity-50 pointer-events-none">
+                            <i class="fa-solid fa-play"></i> 재생
+                        </button>
+                    </div>
+
+                    <div class="flex gap-2 w-full mt-1">
+                        <button id="rotate-btn" class="bg-brand-neon text-black text-[10px] md:text-[11px] font-bold px-2 py-2 rounded-lg shadow-lg transition-all flex items-center justify-center gap-1.5 w-full hover:bg-white">
+                            <i class="fa-solid fa-rotate"></i> 턴테이블
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 와이어프레임 토글 -->
+                <div class="absolute top-4 right-4 md:top-6 md:right-6 z-20">
+                    <button id="wireframe-btn" class="bg-black/80 backdrop-blur-md border border-brand-neon/50 text-brand-neon text-[10px] md:text-xs font-bold px-3 py-2 md:px-4 md:py-2 rounded-lg shadow-lg hover:bg-brand-neon hover:text-black transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-border-all"></i> <span class="hidden sm:inline">와이어프레임</span>
+                    </button>
+                </div>
+
+                <!-- 폴리곤(Triangles) 카운트 + 용도 표기 -->
+                <div class="absolute bottom-4 right-4 md:bottom-6 md:right-6 z-20">
+                    <div class="bg-black/80 backdrop-blur-md border border-white/10 text-white text-[9px] md:text-xs font-bold px-3 py-2 md:px-4 md:py-2.5 rounded-lg shadow-lg flex flex-col items-end gap-0.5">
+                        <span class="text-stone-400 uppercase tracking-widest text-[8px] md:text-[9px]">High-Detail VTuber Spec</span>
+                        <div class="flex items-baseline gap-1.5">
+                            <span class="text-stone-400 text-[9px]">Tris:</span>
+                            <span id="poly-count" class="text-brand-neon font-urbanist text-sm md:text-base tracking-wider">Calculating...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <model-viewer 
+                    src="techwear.glb" 
+                    alt="Interactive 3D Character" 
+                    auto-rotate 
+                    camera-controls 
+                    shadow-intensity="1" 
+                    exposure="1"
+                    environment-image="neutral"
+                    class="w-full h-full outline-none"
+                    style="--poster-color: transparent;"
+                    data-lenis-prevent 
+                    oncontextmenu="return false;"
+                    min-camera-orbit="auto auto 0.1m"
+                    min-field-of-view="10deg"
+                >
+                </model-viewer>
+
+                <div class="absolute bottom-4 md:bottom-6 left-1/2 transform -translate-x-1/2 flex gap-2 pointer-events-none w-max">
+                    <div class="bg-black/60 backdrop-blur-md border border-white/10 text-white text-[10px] md:text-xs font-bold px-3 py-1.5 md:px-4 md:py-2 rounded-full shadow-lg flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrows-rotate text-brand-neon"></i> 좌클릭 회전
+                    </div>
+                    <div class="bg-black/60 backdrop-blur-md border border-white/10 text-white text-[10px] md:text-xs font-bold px-3 py-1.5 md:px-4 md:py-2 rounded-full shadow-lg items-center gap-1.5 hidden md:flex">
+                        <i class="fa-solid fa-hand text-brand-neon"></i> 우클릭 이동
+                    </div>
+                    <div class="bg-black/60 backdrop-blur-md border border-white/10 text-white text-[10px] md:text-xs font-bold px-3 py-1.5 md:px-4 md:py-2 rounded-full shadow-lg items-center gap-1.5 hidden md:flex">
+                        <i class="fa-solid fa-magnifying-glass text-brand-neon"></i> 휠 줌
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D 캐릭터 섹션에 맞게 기술 태그 수정 -->
+            <div class="mt-6 md:mt-8 flex flex-wrap justify-center gap-2 md:gap-3">
+                <span class="px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-stone-900 border border-white/10 text-stone-300 text-[9px] md:text-[11px] font-bold tracking-widest uppercase shadow-lg"><i class="fa-solid fa-bone mr-1 md:mr-2 text-brand-neon"></i>Auto-Rig Pro</span>
+                <span class="px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-stone-900 border border-white/10 text-stone-300 text-[9px] md:text-[11px] font-bold tracking-widest uppercase shadow-lg"><i class="fa-brands fa-unity mr-1 md:mr-2 text-brand-neon"></i>Unity 3D / PhysBone</span>
+                <span class="px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-stone-900 border border-white/10 text-stone-300 text-[9px] md:text-[11px] font-bold tracking-widest uppercase shadow-lg"><i class="fa-solid fa-display mr-1 md:mr-2 text-brand-neon"></i>Warudo / VRM Ready</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Philosophy & Process Section -->
+    <section class="py-40 px-6 relative overflow-hidden bg-brand-card" id="about">
         <div class="max-w-5xl mx-auto">
-            <div class="text-center mb-14">
-                <span class="text-brand-neon text-xs font-black tracking-widest uppercase">Workflow</span>
-                <h2 class="text-3xl font-black mt-2">작업 진행 절차</h2>
-            </div>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
-                <div class="p-6 rounded-2xl bg-brand-card border border-brand-border">
-                    <span class="font-urbanist font-black text-2xl text-brand-neon">01</span>
-                    <h4 class="font-bold mt-2 mb-2">상담 및 견적</h4>
-                    <p class="text-xs text-stone-400 leading-relaxed">원하는 소품/기믹 레퍼런스와 사용 플랫폼(VRChat/Warudo)을 확인하고 일정과 금액을 확정합니다.</p>
-                </div>
-                <div class="p-6 rounded-2xl bg-brand-card border border-brand-border">
-                    <span class="font-urbanist font-black text-2xl text-brand-neon">02</span>
-                    <h4 class="font-bold mt-2 mb-2">1차 형태 컨펌</h4>
-                    <p class="text-xs text-stone-400 leading-relaxed">모델링 실루엣 또는 아바타 1차 세팅 상태를 캡처·영상으로 공유해 수정 사항을 반영합니다.</p>
-                </div>
-                <div class="p-6 rounded-2xl bg-brand-card border border-brand-border">
-                    <span class="font-urbanist font-black text-2xl text-brand-neon">03</span>
-                    <h4 class="font-bold mt-2 mb-2">기믹 · 방송 테스트</h4>
-                    <p class="text-xs text-stone-400 leading-relaxed">Unity / Gesture Manager / Warudo 실제 구동 영상을 보내드려 최종 작동 여부를 검수합니다.</p>
-                </div>
-                <div class="p-6 rounded-2xl bg-brand-card border border-brand-border">
-                    <span class="font-urbanist font-black text-2xl text-brand-neon">04</span>
-                    <h4 class="font-bold mt-2 mb-2">최종 파일 납품</h4>
-                    <p class="text-xs text-stone-400 leading-relaxed">UnityPackage / Warudo 파일과 적용 가이드를 전달하며, 납품 후 단순 오류 A/S를 지원합니다.</p>
-                </div>
-            </div>
+            <div class="grid md:grid-cols-2 gap-20 items-center">
+                <div class="gs-fade">
+                    <h2 class="text-4xl md:text-5xl font-black leading-tight mb-10">
+                        상상을 현실로 만드는<br><span class="text-gradient">테크니컬 워크플로우</span>
+                    </h2>
+                    
+                    <div class="flex flex-col gap-10 mb-10">
+                        <div class="flex gap-5 items-start group">
+                            <div class="w-12 h-12 rounded-full border border-brand-border bg-black flex items-center justify-center shrink-0 group-hover:border-brand-neon transition-colors">
+                                <i class="fa-solid fa-vr-cardboard text-brand-neon"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-lg mb-2 group-hover:text-brand-neon transition-colors">Virtual Avatar & Prop Pipeline</h3>
+                                <p class="text-stone-400 text-sm leading-relaxed mb-4">
+                                    실시간 방송과 VR 환경에 즉시 투입할 수 있는 최적화된 아바타 및 인터랙션 기믹 파이프라인을 구축합니다.
+                                </p>
+                                <div class="bg-black/50 border border-white/10 rounded-xl p-4 inline-block">
+                                    <div class="flex flex-col sm:flex-row sm:items-center gap-3 text-xs font-black tracking-wider">
+                                        <div class="flex flex-col">
+                                            <span class="text-white uppercase">Blender</span>
+                                            <span class="text-brand-neon font-medium mt-1">Modeling / Auto-Rig</span>
+                                        </div>
+                                        <i class="fa-solid fa-arrow-right text-stone-600 hidden sm:block mx-1"></i>
+                                        <i class="fa-solid fa-arrow-down text-stone-600 sm:hidden"></i>
+                                        <div class="flex flex-col">
+                                            <span class="text-white uppercase">Unity 3D</span>
+                                            <span class="text-brand-neon font-medium mt-1">MA / PhysBone / lilToon</span>
+                                        </div>
+                                        <i class="fa-solid fa-arrow-right text-stone-600 hidden sm:block mx-1"></i>
+                                        <i class="fa-solid fa-arrow-down text-stone-600 sm:hidden"></i>
+                                        <div class="flex flex-col">
+                                            <span class="text-white uppercase">VRChat · Warudo</span>
+                                            <span class="text-brand-neon font-medium mt-1">실시간 송출 · 상용 배포</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-            <div class="p-6 rounded-2xl bg-white/[0.03] border border-white/10 text-xs text-stone-400 space-y-2 leading-relaxed">
-                <p><strong class="text-white">• 상업적 이용 안내:</strong> 치지직·트위치·유튜브 방송 및 영상 제작 활용이 기본 포함됩니다(재배포 및 타인 양도 불가).</p>
-                <p><strong class="text-white">• 수정 규정:</strong> 단계별 무료 수정 2회 제공되며, 작업 후반부 콘셉트 전면 변경 시 추가 비용이 발생할 수 있습니다.</p>
-                <p><strong class="text-white">• 포트폴리오 공개:</strong> 완성본은 작업자 포트폴리오로 활용될 수 있으며, 비공개 요청 시 사전 협의 가능합니다.</p>
+                        <div class="flex gap-5 items-start group">
+                            <div class="w-12 h-12 rounded-full border border-brand-border bg-black flex items-center justify-center shrink-0 group-hover:border-brand-neon transition-colors">
+                                <i class="fa-solid fa-film text-brand-neon"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-lg mb-2 group-hover:text-brand-neon transition-colors">Creative Motion & Edit</h3>
+                                <p class="text-stone-400 text-sm leading-relaxed">
+                                    단순히 3D 모델링을 넘어, 영상의 호흡과 리듬을 설계합니다. 감각적인 트랜지션과 키네틱 타이포그래피를 활용해 시청자의 몰입도를 높이는 모션 그래픽을 제작합니다.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-5 items-start group">
+                            <div class="w-12 h-12 rounded-full border border-brand-border bg-black flex items-center justify-center shrink-0 group-hover:border-brand-neon transition-colors">
+                                <i class="fa-solid fa-fire-flame-curved text-brand-neon"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-lg mb-2 group-hover:text-brand-neon transition-colors">Physics Simulation</h3>
+                                <p class="text-stone-400 text-sm leading-relaxed">
+                                    블렌더의 물리 엔진을 활용해 역동적인 씬을 연출합니다. 파티클, 유체, 소프트바디 등 다양한 시뮬레이션을 연구하여 시각적 표현의 한계를 넓혀가고 있습니다.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3">
+                        <span class="tag">#3DTechnicalArtist</span>
+                        <span class="tag">#VirtualHuman</span>
+                        <span class="tag">#VRChat_Warudo</span>
+                    </div>
+                </div>
+                
+                <!-- Continuous R&D Wall (22 Images) -->
+                <div class="relative gs-fade h-[600px] w-full">
+                    <div class="absolute inset-0 rounded-3xl border border-brand-border bg-black/40 overflow-hidden flex gap-4 p-4 mask-vertical shadow-2xl shadow-brand-neon/5">
+                        <!-- Column 1 -->
+                        <div class="archive-column flex-1 overflow-hidden cursor-grab select-none" data-direction="1">
+                            <div class="archive-wrapper w-full">
+                                <div class="archive-inner flex flex-col gap-4 pb-4">
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./trickal-diana.jpg" class="w-full h-full object-cover" alt="Trickal Diana"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./hamburger.jpg" class="w-full h-full object-cover" alt="Hamburger"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./dragon-girl.jpg" class="w-full h-full object-cover" alt="Dragon Girl"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./omurice.jpg" class="w-full h-full object-cover" alt="Omurice"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./cat.jpg" class="w-full h-full object-cover" alt="Black Cat"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./waffle-girl.jpg" class="w-full h-full object-cover" alt="Waffle Girl"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./Bread-squirrel.jpg" class="w-full h-full object-cover" alt="Bread Squirrel"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./pokemon-fanart.jpg" class="w-full h-full object-cover" alt="Pokemon Fanart"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./Squirre-lSunflower.jpg" class="w-full h-full object-cover" alt="Squirrel Sunflower"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./destruction.jpg" class="w-full h-full object-cover" alt="Destruction"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./Elfcharacter.jpg" class="w-full h-full object-cover" alt="Elf Character"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 2 -->
+                        <div class="archive-column flex-1 overflow-hidden cursor-grab select-none" data-direction="-1">
+                            <div class="archive-wrapper w-full">
+                                <div class="archive-inner flex flex-col gap-4 pb-4">
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./dream-tiger.jpg" class="w-full h-full object-cover" alt="Dream Tiger"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./Halloween.jpg" class="w-full h-full object-cover" alt="Halloween"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./flower-background.jpg" class="w-full h-full object-cover" alt="Flower Background"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./martial-arts.jpg" class="w-full h-full object-cover" alt="Martial Arts"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./monster.jpg" class="w-full h-full object-cover" alt="Monster"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./Stone-bridge.jpg" class="w-full h-full object-cover" alt="Stone Bridge"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./Snow-Fire.jpg" class="w-full h-full object-cover" alt="Snow Fire"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./light-whale.jpg" class="w-full h-full object-cover" alt="Light Whale"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./running.jpg" class="w-full h-full object-cover" alt="Running"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./glass-bottle.jpg" class="w-full h-full object-cover" alt="Glass Bottle"></div></div>
+                                    <div class="bg-brand-card border border-white/5 rounded-2xl p-2 pointer-events-none"><div class="w-full h-32 bg-stone-900 rounded-xl overflow-hidden"><img src="./study-room.jpg" class="w-full h-full object-cover" alt="Study Room"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Contact / Order CTA -->
-    <footer class="py-24 px-6 bg-brand-card border-t border-brand-border" id="order">
-        <div class="max-w-3xl mx-auto text-center">
-            <span class="text-brand-neon text-xs font-black tracking-widest uppercase">Contact & Inquiry</span>
-            <h2 class="text-3xl md:text-5xl font-black mt-3 mb-6">편하신 채널로 문의해 주세요</h2>
-            <p class="text-stone-400 text-sm mb-10">
-                아래 양식을 복사해 보내주시면 24시간 내에 답변드립니다.<br>
-                <span class="text-stone-500">[희망 서비스 / 사용 플랫폼(VRChat·Warudo) / 참고 이미지 또는 설명 / 희망 마감일]</span>
-            </p>
+    <!-- 6. Featured Works -->
+    <section class="py-40 px-6 relative" id="works">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-24 gap-8">
+                <div class="gs-fade">
+                    <span class="text-brand-neon font-black tracking-widest text-xs uppercase block mb-4">Portfolio Highlights</span>
+                    <h2 class="text-6xl md:text-8xl font-black tracking-tighter uppercase font-urbanist leading-none">Works<span class="text-brand-neon">.</span></h2>
+                </div>
+                <p class="text-stone-500 max-w-xs text-sm gs-fade">기획부터 모델링, Unity 기믹 세팅, 상용 패키징과 포스트 프로덕션까지 완수한 프로젝트들입니다.</p>
+            </div>
 
-            <div class="flex flex-col sm:flex-row justify-center gap-4 mb-12">
-                <button onclick="copyEmail(this)" class="px-8 py-4 rounded-full bg-brand-neon text-black font-black text-sm hover:bg-white transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-envelope"></i> <span id="email-label">66kk66kk@naver.com (클릭하여 복사)</span>
-                </button>
-                <!-- 아래 href="#" 부분을 실제 크몽 / 아트머그 / 카카오톡 오픈채팅 주소로 교체해서 사용하세요 -->
-                <a href="https://nurigam.booth.pm/" target="_blank" rel="noopener noreferrer" class="px-8 py-4 rounded-full bg-black border border-white/15 text-white font-bold text-sm hover:border-brand-neon transition flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-comments text-brand-neon"></i> BOOTH 메시지 · 상점 문의
+            <!-- Project 01 -->
+            <div class="group mb-40 gs-fade">
+                <div class="grid lg:grid-cols-12 gap-12 items-center">
+                    <div class="lg:col-span-7 order-2 lg:order-1">
+                        <div class="video-wrapper hover-trigger shadow-2xl shadow-brand-neon/5 bg-stone-900" onclick="playVideo(this, 'P8ZCVqonuC0')">
+                            <div class="absolute inset-0 bg-cover bg-center opacity-80 group-hover:opacity-100 transition-opacity duration-500" style="background-image: url('https://img.youtube.com/vi/P8ZCVqonuC0/maxresdefault.jpg'), url('https://img.youtube.com/vi/P8ZCVqonuC0/hqdefault.jpg');"></div>
+                            <div class="play-btn"><i class="fa-solid fa-play ml-1"></i></div>
+                            <div class="absolute bottom-6 left-6 flex gap-2">
+                                <span class="tag bg-black/50 backdrop-blur-md border-brand-neon/30 text-brand-neon">AI 기획</span>
+                                <span class="tag bg-black/50 backdrop-blur-md">Motion Graphics</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 order-1 lg:order-2">
+                        <span class="text-brand-neon font-black text-sm mb-4 block">01 / AI PLANNED PORTFOLIO</span>
+                        <h3 class="text-4xl font-bold mb-6 group-hover:text-brand-neon transition-colors">AI 기획 기반 영상 포트폴리오</h3>
+                        <p class="text-stone-400 text-lg leading-relaxed mb-8">
+                            제미나이 AI를 활용하여 기획된 모션 그래픽 포트폴리오입니다. 그래픽 매치, 키네틱 타이포, 스매시 컷 등 다양한 편집 기술을 적용하여 몰입감 높은 연출을 완성했습니다.
+                        </p>
+                        <div class="p-6 rounded-2xl border border-brand-border bg-brand-card/50">
+                            <h4 class="text-xs font-black uppercase tracking-widest text-stone-500 mb-4">Core Skills</h4>
+                            <div class="flex gap-6">
+                                <div class="text-center">
+                                    <i class="fa-solid fa-cubes text-2xl mb-2 text-stone-300"></i>
+                                    <p class="text-[10px] font-bold text-stone-500 uppercase">Blender</p>
+                                </div>
+                                <div class="text-center">
+                                    <i class="fa-solid fa-scissors text-2xl mb-2 text-stone-300"></i>
+                                    <p class="text-[10px] font-bold text-stone-500 uppercase">Premiere</p>
+                                </div>
+                                <div class="text-center">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-2xl mb-2 text-stone-300"></i>
+                                    <p class="text-[10px] font-bold text-stone-500 uppercase">FX</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project 02 (용어 최신화 완료) -->
+            <div class="group mb-40 gs-fade">
+                <div class="grid lg:grid-cols-12 gap-12 items-center">
+                    <div class="lg:col-span-5">
+                        <span class="text-teal-400 font-black text-sm mb-4 block">02 / VIRTUAL SYSTEM</span>
+                        <h3 class="text-4xl font-bold mb-6 group-hover:text-teal-400 transition-colors">실시간 버추얼 아바타 파이프라인</h3>
+                        <p class="text-stone-400 text-lg leading-relaxed mb-8">
+                            라이브 스트리밍 및 리얼타임 렌더링에 최적화된 버추얼 캐릭터 세팅입니다. 페이셜 트래킹을 위한 세밀한 블렌드쉐이프 작업과 PhysBone / SpringBone(물리 연산) 최적화를 통해 자연스러운 움직임을 구현했습니다.
+                        </p>
+                        <div class="p-6 rounded-2xl border border-brand-border bg-brand-card/50">
+                            <h4 class="text-xs font-black uppercase tracking-widest text-stone-500 mb-4">Core Skills</h4>
+                            <div class="flex gap-6">
+                                <div class="text-center">
+                                    <i class="fa-solid fa-user-astronaut text-2xl mb-2 text-stone-300"></i>
+                                    <p class="text-[10px] font-bold text-stone-500 uppercase">Rigging</p>
+                                </div>
+                                <div class="text-center">
+                                    <i class="fa-brands fa-unity text-2xl mb-2 text-stone-300"></i>
+                                    <p class="text-[10px] font-bold text-stone-500 uppercase">Unity</p>
+                                </div>
+                                <div class="text-center">
+                                    <i class="fa-solid fa-mobile-screen text-2xl mb-2 text-stone-300"></i>
+                                    <p class="text-[10px] font-bold text-stone-500 uppercase">Tracking</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7">
+                        <div class="video-wrapper hover-trigger shadow-2xl shadow-teal-400/5 bg-stone-900" onclick="playVideo(this, 'EsTZYuJ5cZ8')">
+                            <div class="absolute inset-0 bg-cover bg-center opacity-80 group-hover:opacity-100 transition-opacity duration-500" style="background-image: url('https://img.youtube.com/vi/EsTZYuJ5cZ8/maxresdefault.jpg'), url('https://img.youtube.com/vi/EsTZYuJ5cZ8/hqdefault.jpg');"></div>
+                            <div class="play-btn !bg-teal-400"><i class="fa-solid fa-play ml-1"></i></div>
+                            <div class="absolute bottom-6 left-6 flex gap-2">
+                                <span class="tag bg-black/50 backdrop-blur-md border-teal-400/30 text-teal-400">Virtual Human</span>
+                                <span class="tag bg-black/50 backdrop-blur-md">Unity 3D</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- [NEW] Project 03: Commercial 3D Assets on BOOTH -->
+            <div class="group gs-fade" id="booth-assets">
+                <div class="p-8 md:p-12 rounded-3xl border border-brand-neon/20 bg-gradient-to-br from-brand-card via-[#0d0f0a] to-brand-card shadow-2xl">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 mb-10">
+                        <div>
+                            <span class="text-brand-neon font-black text-sm mb-3 block">03 / COMMERCIAL 3D ASSETS (BOOTH)</span>
+                            <h3 class="text-3xl md:text-4xl font-bold mb-4">VRChat · Warudo 상용 3D 에셋 7종 기획 및 출시</h3>
+                            <p class="text-stone-400 text-base md:text-lg max-w-2xl leading-relaxed">
+                                3D 모델링·UV 최적화부터 Unity FX 애니메이터, Modular Avatar 원클릭 패키징, 다국어(한/영/일) 설치 매뉴얼까지 1인 상용 배포 파이프라인을 완결하고 글로벌 마켓(BOOTH)에 7개 제품을 정식 출시했습니다.
+                            </p>
+                        </div>
+                        <a href="https://nurigam.booth.pm/" target="_blank" rel="noopener noreferrer" class="hover-trigger shrink-0 px-6 py-3.5 rounded-full bg-brand-neon text-black font-black text-xs uppercase tracking-wider hover:bg-white transition-colors flex items-center gap-2">
+                            <i class="fa-solid fa-store"></i> BOOTH 상점 확인하기 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    </div>
+
+                    <!-- 7 Commercial Assets Breakdown -->
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                        <div class="p-5 rounded-2xl bg-black/60 border border-white/10 hover:border-brand-neon/50 transition-colors">
+                            <span class="text-[10px] font-black text-brand-neon uppercase tracking-widest">Flagship Gimmick</span>
+                            <h4 class="text-white font-bold text-base mt-1 mb-2">조선 각궁 & 특수 화살</h4>
+                            <p class="text-xs text-stone-400 leading-relaxed">4단계 활시위 당김 애니메이션, 화전·명적·신기전 3종 특수 기믹 및 파티클·사운드 연동</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-black/60 border border-white/10 hover:border-brand-neon/50 transition-colors">
+                            <span class="text-[10px] font-black text-teal-400 uppercase tracking-widest">Cross-Platform</span>
+                            <h4 class="text-white font-bold text-base mt-1 mb-2">보부상 풀세트</h4>
+                            <p class="text-xs text-stone-400 leading-relaxed">패랭이·봇짐·지게 통합 구성, VRChat(MA) 및 Warudo 방송용 겸용 패키징 대응</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-black/60 border border-white/10 hover:border-brand-neon/50 transition-colors">
+                            <span class="text-[10px] font-black text-brand-neon uppercase tracking-widest">Shader & Interaction</span>
+                            <h4 class="text-white font-bold text-base mt-1 mb-2">전통 수정과 & 호패</h4>
+                            <p class="text-xs text-stone-400 leading-relaxed">유체 출렁임(Wobble) 셰이더·월드/아바타 겸용 세팅 및 PSD 커스텀·PhysBone 물리 구현</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-black/60 border border-white/10 hover:border-brand-neon/50 transition-colors">
+                            <span class="text-[10px] font-black text-stone-400 uppercase tracking-widest">Prop Series (3종)</span>
+                            <h4 class="text-white font-bold text-base mt-1 mb-2">순라꾼 · 오방기 · 액막이</h4>
+                            <p class="text-xs text-stone-400 leading-relaxed">조족등 광원(Emission) 토글, 천 물리(PhysBone) 깃발, 소금/팥 파티클 투척 이펙트 구현</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <span class="tag bg-black/60 text-brand-neon border-brand-neon/30">Modular Avatar 원클릭</span>
+                        <span class="tag bg-black/60">FX Animator · Parameter Driver</span>
+                        <span class="tag bg-black/60">lilToon · Fluid Shader</span>
+                        <span class="tag bg-black/60">한/영/일 기술 매뉴얼 제작</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Simulation Breakdown & R&D -->
+    <section class="py-40 px-6 bg-[#080808]" id="rnd">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-20 text-center gs-fade">
+                <h2 class="text-4xl md:text-5xl font-black mb-4">Simulation Breakdown & R&D</h2>
+                <p class="text-stone-500 uppercase tracking-[0.2em] text-xs font-bold">물리 시뮬레이션 및 노드 셋업 브레이크다운</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="video-card group gs-fade cursor-pointer" onclick="playVideo(this, 'Bie57Opktyk')">
+                    <div class="video-wrapper !aspect-square mb-4 bg-stone-900">
+                        <div class="absolute inset-0 bg-cover bg-center opacity-60 group-hover:opacity-100 transition-opacity duration-500" style="background-image: url('https://img.youtube.com/vi/Bie57Opktyk/maxresdefault.jpg'), url('https://img.youtube.com/vi/Bie57Opktyk/hqdefault.jpg');"></div>
+                        <div class="play-btn !w-14 !h-14 !text-base">Play</div>
+                    </div>
+                    <h4 class="font-bold text-sm mb-1 group-hover:text-brand-neon transition-colors tracking-tight">눈 불꽃 (Snow Spark)</h4>
+                    <p class="text-[11px] text-stone-500 font-medium">파티클 시스템을 활용한 화염방사기 물리 연산 및 시각화</p>
+                </div>
+                <div class="video-card group gs-fade cursor-pointer" onclick="playVideo(this, 'XN8qbA3e2YI')" style="transition-delay: 0.1s">
+                    <div class="video-wrapper !aspect-square mb-4 bg-stone-900">
+                        <div class="absolute inset-0 bg-cover bg-center opacity-60 group-hover:opacity-100 transition-opacity duration-500" style="background-image: url('https://img.youtube.com/vi/XN8qbA3e2YI/maxresdefault.jpg'), url('https://img.youtube.com/vi/XN8qbA3e2YI/hqdefault.jpg');"></div>
+                        <div class="play-btn !w-14 !h-14 !text-base">Play</div>
+                    </div>
+                    <h4 class="font-bold text-sm mb-1 group-hover:text-brand-neon transition-colors tracking-tight">초콜릿 (Chocolate)</h4>
+                    <p class="text-[11px] text-stone-500 font-medium">Cell Fracture 및 리지드바디(Rigid Body) 파괴 시뮬레이션</p>
+                </div>
+                <div class="video-card group gs-fade cursor-pointer" onclick="playVideo(this, 'w8osKpDN8vU')" style="transition-delay: 0.2s">
+                    <div class="video-wrapper !aspect-square mb-4 bg-stone-900">
+                        <div class="absolute inset-0 bg-cover bg-center opacity-60 group-hover:opacity-100 transition-opacity duration-500" style="background-image: url('https://img.youtube.com/vi/w8osKpDN8vU/maxresdefault.jpg'), url('https://img.youtube.com/vi/w8osKpDN8vU/hqdefault.jpg');"></div>
+                        <div class="play-btn !w-14 !h-14 !text-base">Play</div>
+                    </div>
+                    <h4 class="font-bold text-sm mb-1 group-hover:text-brand-neon transition-colors tracking-tight">테트리스 (Tetris)</h4>
+                    <p class="text-[11px] text-stone-500 font-medium">소프트바디(Soft Body) 물리 엔진을 적용한 키네틱 모션</p>
+                </div>
+                <div class="video-card group gs-fade cursor-pointer" onclick="playVideo(this, 'hl0i3sP4390')" style="transition-delay: 0.3s">
+                    <div class="video-wrapper !aspect-square mb-4 bg-stone-900">
+                        <div class="absolute inset-0 bg-cover bg-center opacity-60 group-hover:opacity-100 transition-opacity duration-500" style="background-image: url('https://img.youtube.com/vi/hl0i3sP4390/maxresdefault.jpg'), url('https://img.youtube.com/vi/hl0i3sP4390/hqdefault.jpg');"></div>
+                        <div class="play-btn !w-14 !h-14 !text-base">Play</div>
+                    </div>
+                    <h4 class="font-bold text-sm mb-1 group-hover:text-brand-neon transition-colors tracking-tight">액체 시뮬레이션 (Fluid)</h4>
+                    <p class="text-[11px] text-stone-500 font-medium">유체 역학(Fluid Dynamics) 연산 및 사실적인 렌더링 연구</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Footer & Contact -->
+    <footer class="py-40 px-6 relative overflow-hidden" id="contact">
+        <div class="max-w-7xl mx-auto text-center">
+            <span class="text-brand-neon font-black tracking-widest text-xs uppercase block mb-8 gs-fade">Let's create the future</span>
+            <h2 class="text-5xl md:text-[120px] font-black font-urbanist uppercase tracking-tighter leading-none mb-16 gs-fade">
+                Work with <span class="text-brand-neon">Me</span>
+            </h2>
+            
+            <div class="flex flex-col md:flex-row flex-wrap items-center justify-center gap-5 gs-fade w-full">
+                <!-- Email Button -->
+                <a href="mailto:66kk66kk@naver.com" class="cursor-pointer magnetic-wrap hover-trigger group" onclick="handleContactClick(event, '66kk66kk@naver.com')">
+                    <div class="px-8 md:px-10 py-5 rounded-full border border-brand-border bg-brand-card group-hover:bg-brand-neon group-hover:text-black transition-all duration-500 flex items-center justify-center gap-4">
+                        <i class="fa-solid fa-envelope text-brand-neon group-hover:text-black text-xl"></i>
+                        <span class="font-black text-base md:text-lg tracking-wide contact-text transition-colors">66kk66kk@naver.com</span>
+                    </div>
                 </a>
-            </div>
 
-            <!-- 크몽/아트머그/오픈채팅 개설 후 아래 주석을 풀고 주소만 넣으세요!
-            <div class="flex flex-wrap justify-center gap-3 text-xs font-bold">
-                <a href="크몽_서비스_URL" target="_blank" class="px-5 py-2.5 rounded-full border border-white/10 hover:border-brand-neon transition">크몽 안전결제</a>
-                <a href="아트머그_URL" target="_blank" class="px-5 py-2.5 rounded-full border border-white/10 hover:border-brand-neon transition">아트머그</a>
-                <a href="카카오_오픈채팅_URL" target="_blank" class="px-5 py-2.5 rounded-full border border-white/10 hover:border-brand-neon transition">카카오톡 오픈채팅</a>
-            </div>
-            -->
+                <!-- Commission Page Link -->
+                <a href="./commission.html" class="cursor-pointer magnetic-wrap hover-trigger group">
+                    <div class="px-8 md:px-10 py-5 rounded-full border border-brand-neon/40 bg-brand-neon/10 group-hover:bg-brand-neon group-hover:text-black transition-all duration-500 flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-briefcase text-brand-neon group-hover:text-black text-lg"></i>
+                        <span class="font-black text-base md:text-lg tracking-wide text-brand-neon group-hover:text-black transition-colors">외주 · 커미션 안내</span>
+                    </div>
+                </a>
 
-            <p class="text-stone-600 text-xs mt-16">© 2026 KIM SUNG HO. All Rights Reserved.</p>
+                <!-- BOOTH Store Link -->
+                <a href="https://nurigam.booth.pm/" target="_blank" rel="noopener noreferrer" class="cursor-pointer magnetic-wrap hover-trigger group">
+                    <div class="px-8 md:px-10 py-5 rounded-full border border-brand-border bg-brand-card group-hover:bg-white group-hover:text-black transition-all duration-500 flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-store text-stone-300 group-hover:text-black text-lg"></i>
+                        <span class="font-black text-base md:text-lg tracking-wide transition-colors">BOOTH 상점</span>
+                    </div>
+                </a>
+
+                <!-- 개인정보 보호를 위해 전화번호는 주석 처리했습니다. 필요 시 아래 주석을 해제하세요.
+                <a href="tel:010-2240-4984" class="cursor-pointer magnetic-wrap hover-trigger group" onclick="handleContactClick(event, '010-2240-4984')">
+                    <div class="px-8 md:px-10 py-5 rounded-full border border-brand-border bg-brand-card group-hover:bg-brand-neon group-hover:text-black transition-all duration-500 flex items-center justify-center gap-4">
+                        <i class="fa-solid fa-phone text-brand-neon group-hover:text-black text-xl"></i>
+                        <span class="font-black text-base md:text-lg tracking-wide contact-text transition-colors">010-2240-4984</span>
+                    </div>
+                </a>
+                -->
+            </div>
+            
+            <div class="mt-32 pt-12 border-t border-brand-border flex flex-col md:flex-row justify-between items-center gap-6 text-stone-600 text-xs font-bold uppercase tracking-widest">
+                <p>© 2026 KIM SUNG HO. All Rights Reserved.</p>
+                <p>3D & Virtual Technical Artist</p>
+            </div>
         </div>
     </footer>
 
+    <!-- Scripts -->
     <script>
-        function copyEmail(btn) {
-            const email = "66kk66kk@naver.com";
-            const label = document.getElementById("email-label");
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(email);
+        // 1. Lenis Smooth Scroll
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smooth: true,
+        });
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // 2. GSAP & Scroll Progress
+        gsap.registerPlugin(ScrollTrigger);
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+        });
+
+        // 3. Custom Cursor
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+        const isTouchDevice = () => window.matchMedia("(pointer: coarse)").matches;
+
+        window.addEventListener('mousemove', (e) => {
+            if (isTouchDevice()) return;
+            gsap.to(cursorDot, { x: e.clientX, y: e.clientY, duration: 0 });
+            gsap.to(cursorOutline, { x: e.clientX, y: e.clientY, duration: 0.5, ease: 'power3.out' });
+        });
+
+        document.querySelectorAll('.hover-trigger, a, button, .cursor-pointer, select').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                if (isTouchDevice()) return;
+                cursorOutline.style.width = '60px';
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.borderColor = '#deff9a';
+                cursorOutline.style.backgroundColor = 'rgba(222, 255, 154, 0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                if (isTouchDevice()) return;
+                cursorOutline.style.width = '40px';
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.borderColor = 'rgba(222, 255, 154, 0.4)';
+                cursorOutline.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // 4. 3D 뷰어 내부에서만 스크롤/우클릭 제어 (페이지 전체 우클릭 차단 해제)
+        const modelViewer = document.querySelector('model-viewer');
+        if (modelViewer) {
+            modelViewer.addEventListener('contextmenu', (e) => { e.preventDefault(); });
+            modelViewer.addEventListener('wheel', (e) => { e.preventDefault(); }, { passive: false }); 
+            modelViewer.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+        }
+
+        // 5. Hero Reveal & Glow
+        gsap.to('.reveal-text', { y: '0%', duration: 1.5, ease: 'expo.out', stagger: 0.1, delay: 0.3 });
+        window.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 60;
+            const y = (e.clientY / window.innerHeight - 0.5) * 60;
+            gsap.to('#hero-glow', { x, y, duration: 1.5, ease: 'power2.out' });
+        });
+
+        // 6. Scroll Fade Up
+        gsap.utils.toArray('.gs-fade').forEach(el => {
+            gsap.fromTo(el, 
+                { opacity: 0, y: 30 },
+                { scrollTrigger: { trigger: el, start: "top 90%", toggleActions: "play none none reverse" }, opacity: 1, y: 0, duration: 1, ease: 'power3.out' }
+            );
+        });
+
+        // 7. Magnetic Effect
+        document.querySelectorAll('.magnetic-wrap').forEach(wrap => {
+            wrap.addEventListener('mousemove', (e) => {
+                if (isTouchDevice()) return;
+                const rect = wrap.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                gsap.to(wrap, { x: x * 0.25, y: y * 0.25, duration: 0.5, ease: 'power2.out' });
+            });
+            wrap.addEventListener('mouseleave', () => {
+                if (isTouchDevice()) return;
+                gsap.to(wrap, { x: 0, y: 0, duration: 1, ease: 'elastic.out(1, 0.3)' });
+            });
+        });
+
+        // 8. Video Player
+        function playVideo(container, source) {
+            const wrapper = container.classList.contains('video-wrapper') ? container : container.querySelector('.video-wrapper');
+            if (source.endsWith('.mp4')) {
+                wrapper.innerHTML = `<video class="absolute inset-0 w-full h-full object-cover" controls autoplay><source src="${source}" type="video/mp4"></video>`;
+            } else {
+                wrapper.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${source}?autoplay=1&mute=0&rel=0&modestbranding=1" class="absolute inset-0 w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
             }
-            label.innerText = "이메일 복사 완료! (66kk66kk@naver.com)";
-            setTimeout(() => {
-                label.innerText = "66kk66kk@naver.com (클릭하여 복사)";
-            }, 2200);
+            wrapper.onclick = null;
+            wrapper.style.cursor = 'default';
+        }
+
+        // 9. Auto-scroll & Draggable Archive
+        document.querySelectorAll('.archive-column').forEach(col => {
+            const wrapper = col.querySelector('.archive-wrapper');
+            const inner = col.querySelector('.archive-inner');
+            wrapper.appendChild(inner.cloneNode(true));
+            wrapper.appendChild(inner.cloneNode(true));
+
+            let isDown = false, startY, targetY = 0;
+            const direction = parseInt(col.getAttribute('data-direction') || '1'); 
+            const speed = 0.5 * direction;
+            let itemHeight = 0;
+
+            col.addEventListener('mousedown', (e) => { isDown = true; col.style.cursor = 'grabbing'; startY = e.pageY - targetY; });
+            col.addEventListener('mouseleave', () => { isDown = false; col.style.cursor = 'grab'; });
+            col.addEventListener('mouseup', () => { isDown = false; col.style.cursor = 'grab'; });
+            col.addEventListener('mousemove', (e) => { if (!isDown) return; e.preventDefault(); targetY = e.pageY - startY; });
+            col.addEventListener('touchstart', (e) => { isDown = true; startY = e.touches[0].pageY - targetY; }, { passive: true });
+            col.addEventListener('touchend', () => { isDown = false; });
+            col.addEventListener('touchmove', (e) => { if (!isDown) return; targetY = e.touches[0].pageY - startY; }, { passive: true });
+
+            function playScroll() {
+                itemHeight = inner.offsetHeight;
+                if (!isDown) targetY -= speed; 
+                if (itemHeight > 0) {
+                    while (targetY <= -itemHeight * 2) { targetY += itemHeight; if (isDown) startY -= itemHeight; } 
+                    while (targetY > 0) { targetY -= itemHeight; if (isDown) startY += itemHeight; }
+                }
+                wrapper.style.transform = `translateY(${targetY}px)`;
+                requestAnimationFrame(playScroll);
+            }
+            setTimeout(() => { itemHeight = inner.offsetHeight; targetY = -itemHeight; playScroll(); }, 100); 
+        });
+
+        // 10. TA Control Panel (Animation, Turntable, Polycount, Wireframe)
+        if (modelViewer) {
+            modelViewer.addEventListener('load', () => {
+                // Animation Select
+                const animContainer = document.getElementById('anim-container');
+                const animSelect = document.getElementById('anim-select');
+                const animPlayBtn = document.getElementById('anim-play-btn');
+                let isPlaying = false;
+                
+                if (modelViewer.availableAnimations && modelViewer.availableAnimations.length > 0) {
+                    animContainer.classList.remove('hidden');
+                    animContainer.classList.add('flex');
+                    animSelect.innerHTML = '<option value="none">🎬 동작: 기본 포즈 (Rest Pose)</option>';
+                    
+                    modelViewer.availableAnimations.forEach((animName) => {
+                        const opt = document.createElement('option');
+                        opt.value = animName;
+                        opt.innerText = `🎬 동작: ${animName}`;
+                        animSelect.appendChild(opt);
+                    });
+
+                    // 첫 번째 애니메이션이 있으면 자동 재생하여 T-포즈 대신 자연스러운 포즈로 노출
+                    const firstAnim = modelViewer.availableAnimations[0];
+                    animSelect.value = firstAnim;
+                    modelViewer.animationName = firstAnim;
+                    modelViewer.play();
+                    isPlaying = true;
+                    if (animPlayBtn) {
+                        animPlayBtn.classList.remove('opacity-50', 'pointer-events-none');
+                        animPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> 일시정지';
+                    }
+
+                    animSelect.addEventListener('change', (e) => {
+                        if (e.target.value === 'none') {
+                            modelViewer.removeAttribute('animation-name');
+                            modelViewer.pause();
+                            modelViewer.currentTime = 0;
+                            isPlaying = false;
+                            if (animPlayBtn) {
+                                animPlayBtn.classList.add('opacity-50', 'pointer-events-none');
+                                animPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i> 재생';
+                            }
+                        } else {
+                            modelViewer.animationName = e.target.value;
+                            modelViewer.play();
+                            isPlaying = true;
+                            if (animPlayBtn) {
+                                animPlayBtn.classList.remove('opacity-50', 'pointer-events-none');
+                                animPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> 일시정지';
+                            }
+                        }
+                    });
+
+                    if (animPlayBtn) {
+                        animPlayBtn.addEventListener('click', () => {
+                            if (animSelect.value === 'none') return;
+                            if (isPlaying) {
+                                modelViewer.pause();
+                                animPlayBtn.innerHTML = '<i class="fa-solid fa-play"></i> 재생';
+                            } else {
+                                modelViewer.play();
+                                animPlayBtn.innerHTML = '<i class="fa-solid fa-pause"></i> 일시정지';
+                            }
+                            isPlaying = !isPlaying;
+                        });
+                    }
+                }
+
+                // Polygon Count & Mesh Rendering Fix
+                let totalTriangles = 0;
+                const symbols = Object.getOwnPropertySymbols(modelViewer);
+                for (const sym of symbols) {
+                    if (sym.description === 'scene' || sym.toString().includes('scene')) {
+                        const scene = modelViewer[sym];
+                        if (scene && typeof scene.traverse === 'function') {
+                            scene.traverse((node) => {
+                                if (node.isMesh && node.geometry && !node.userData.isWireframeOverlay) {
+                                    if (node.geometry.index) {
+                                        totalTriangles += node.geometry.index.count / 3;
+                                    } else if (node.geometry.attributes.position) {
+                                        totalTriangles += node.geometry.attributes.position.count / 3;
+                                    }
+                                    if (node.material) {
+                                        node.material.side = 2;
+                                        node.material.depthWrite = true;
+                                        if (node.material.transparent) node.material.alphaTest = 0.5;
+                                        node.material.needsUpdate = true;
+                                    }
+                                }
+                            });
+                        }
+                    }
+                }
+                const polyCountElement = document.getElementById('poly-count');
+                if (polyCountElement) {
+                    polyCountElement.innerText = totalTriangles > 0 ? Math.round(totalTriangles).toLocaleString() : "N/A";
+                }
+            });
+
+            // Turntable Toggle
+            const rotateBtn = document.getElementById('rotate-btn');
+            if (rotateBtn) {
+                rotateBtn.addEventListener('click', () => {
+                    modelViewer.autoRotate = !modelViewer.autoRotate;
+                    if (modelViewer.autoRotate) {
+                        rotateBtn.classList.replace('bg-black/80', 'bg-brand-neon');
+                        rotateBtn.classList.replace('text-white', 'text-black');
+                        rotateBtn.innerHTML = '<i class="fa-solid fa-rotate"></i> 턴테이블';
+                    } else {
+                        rotateBtn.classList.replace('bg-brand-neon', 'bg-black/80');
+                        rotateBtn.classList.replace('text-black', 'text-white');
+                        rotateBtn.innerHTML = '<i class="fa-solid fa-pause"></i> 정지됨';
+                    }
+                });
+            }
+
+            // Wireframe Toggle
+            const wireframeBtn = document.getElementById('wireframe-btn');
+            let isWireframe = false;
+            if (wireframeBtn) {
+                wireframeBtn.addEventListener('click', () => {
+                    isWireframe = !isWireframe;
+                    const symbols = Object.getOwnPropertySymbols(modelViewer);
+                    for (const sym of symbols) {
+                        if (sym.description === 'scene' || sym.toString().includes('scene')) {
+                            const scene = modelViewer[sym];
+                            if (scene && typeof scene.traverse === 'function') {
+                                scene.traverse((node) => {
+                                    if (node.isMesh && !node.userData.isWireframeOverlay) {
+                                        let wfClone = node.children.find(c => c.userData.isWireframeOverlay);
+                                        if (!wfClone) {
+                                            wfClone = node.clone();
+                                            wfClone.children = [];
+                                            if (node.isSkinnedMesh) wfClone.bind(node.skeleton, node.bindMatrix);
+                                            wfClone.material = node.material.clone();
+                                            wfClone.material.wireframe = true;
+                                            wfClone.material.transparent = true;
+                                            wfClone.material.opacity = 0.8;
+                                            wfClone.material.map = null;
+                                            wfClone.material.normalMap = null;
+                                            wfClone.material.roughnessMap = null;
+                                            wfClone.material.metalnessMap = null;
+                                            wfClone.material.emissiveMap = null;
+                                            wfClone.material.polygonOffset = true;
+                                            wfClone.material.polygonOffsetFactor = -4;
+                                            wfClone.material.polygonOffsetUnits = -4;
+                                            wfClone.material.depthWrite = false;
+                                            if (wfClone.material.color) wfClone.material.color.set('#ffffff');
+                                            if (wfClone.material.emissive) {
+                                                wfClone.material.emissive.set('#ffffff');
+                                                wfClone.material.emissiveIntensity = 1.0;
+                                            }
+                                            wfClone.userData.isWireframeOverlay = true;
+                                            node.add(wfClone);
+                                        }
+                                        wfClone.visible = isWireframe;
+                                    }
+                                });
+                            }
+                        }
+                    }
+                    if (isWireframe) {
+                        wireframeBtn.classList.replace('text-brand-neon', 'text-black');
+                        wireframeBtn.classList.replace('bg-black/80', 'bg-brand-neon');
+                        wireframeBtn.innerHTML = '<i class="fa-solid fa-cube"></i> <span class="hidden sm:inline">솔리드 뷰</span>';
+                    } else {
+                        wireframeBtn.classList.replace('text-black', 'text-brand-neon');
+                        wireframeBtn.classList.replace('bg-brand-neon', 'bg-black/80');
+                        wireframeBtn.innerHTML = '<i class="fa-solid fa-border-all"></i> <span class="hidden sm:inline">와이어프레임</span>';
+                    }
+                });
+            }
+        }
+
+        // 11. Contact Copy Handler (보안상 웹훅 제거 및 Clipboard API 적용)
+        function handleContactClick(e, value) {
+            e.preventDefault();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(value);
+            } else {
+                const tempInput = document.createElement("input");
+                tempInput.value = value;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand("copy");
+                document.body.removeChild(tempInput);
+            }
+            const textSpan = e.currentTarget.querySelector('.contact-text');
+            if (textSpan) {
+                textSpan.innerText = "이메일 복사 완료!";
+                setTimeout(() => { textSpan.innerText = value; }, 2000);
+            }
         }
     </script>
 </body>
