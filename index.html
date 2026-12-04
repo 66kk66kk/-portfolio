@@ -805,10 +805,14 @@
                     animContainer.classList.add('flex');
                     animSelect.innerHTML = '<option value="none">🎬 동작: 기본 포즈 (Rest Pose)</option>';
                     
-                    modelViewer.availableAnimations.forEach((animName) => {
+                    modelViewer.availableAnimations.forEach((animName, idx) => {
                         const opt = document.createElement('option');
                         opt.value = animName;
-                        opt.innerText = `🎬 동작: ${animName}`;
+                        const isRawMixamo = /armature|mixamo|layer0_remap/i.test(animName);
+                        const label = isRawMixamo
+                            ? (modelViewer.availableAnimations.length === 1 ? '캐릭터 모션 (Character Motion)' : `캐릭터 모션 ${idx + 1}`)
+                            : animName;
+                        opt.innerText = `🎬 동작: ${label}`;
                         animSelect.appendChild(opt);
                     });
 
