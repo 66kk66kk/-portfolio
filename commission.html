@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>외주 · 커미션 안내 | KIM SUNG HO — 3D & Virtual Technical Artist</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&family=Pretendard:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- 외부 라이브러리 (기존 index.html과 동일) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', 'sans-serif'],
+                        urbanist: ['Urbanist', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            neon: '#deff9a',
+                            dark: '#050505',
+                            card: '#0a0a0a',
+                            border: '#1a1a1a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 기본 배경 및 커서 스타일 (index.html과 통일) */
+        body { background-color: #050505; color: #f5f5f5; cursor: default; overflow-x: hidden; }
+        ::-webkit-scrollbar { display: none; }
+
+        #cursor-dot {
+            position: fixed; top: 0; left: 0; width: 8px; height: 8px;
+            background-color: #deff9a; border-radius: 50%;
+            transform: translate(-50%, -50%); z-index: 9999; pointer-events: none;
+        }
+        #cursor-outline {
+            position: fixed; top: 0; left: 0; width: 40px; height: 40px;
+            border: 1px solid rgba(222, 255, 154, 0.4); border-radius: 50%;
+            transform: translate(-50%, -50%); z-index: 9998; pointer-events: none;
+            transition: width 0.4s cubic-bezier(0.23, 1, 0.32, 1), height 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @media (pointer: coarse) {
+            #cursor-dot, #cursor-outline { display: none !important; }
+        }
+
+        .grid-bg {
+            position: absolute; inset: 0;
+            background-image: linear-gradient(rgba(222, 255, 154, 0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(222, 255, 154, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            mask-image: radial-gradient(circle at center, black, transparent 80%);
+            z-index: -1;
+        }
+
+        .noise-overlay {
+            position: fixed; inset: 0;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.03; pointer-events: none; z-index: 50;
+        }
+
+        .tag {
+            padding: 4px 12px; border-radius: 100px; font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .magnetic-wrap { display: inline-block; transition: transform 0.3s ease-out; }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #deff9a 0%, #a7f3d0 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .scroll-progress {
+            position: fixed; top: 0; left: 0; width: 0%; height: 3px;
+            background: #deff9a; z-index: 100;
+        }
+
+        .plan-card {
+            transition: border-color 0.35s ease, transform 0.35s ease;
+        }
+        .plan-card:hover {
+            border-color: rgba(222, 255, 154, 0.6);
+            transform: translateY(-4px);
+        }
+
+        a, button, .hover-trigger, .cursor-pointer { cursor: pointer; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="scroll-progress" id="progress-bar"></div>
+    <div id="cursor-dot"></div>
+    <div id="cursor-outline"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- 상단 네비게이션 (index.html과 동일한 구조) -->
+    <nav class="fixed top-0 w-full z-40 px-6 py-6 flex justify-between items-center bg-black/60 backdrop-blur-md border-b border-white/5">
+        <a href="./index.html" class="font-urbanist font-black text-2xl tracking-tighter hover-trigger">KSH<span class="text-brand-neon">.</span></a>
+        <div class="flex items-center gap-4 md:gap-6 text-xs md:text-sm font-bold uppercase tracking-widest">
+            <div class="hidden md:flex gap-6 items-center">
+                <a href="./index.html#showreel" class="hover-trigger transition-opacity hover:opacity-60">Showreel</a>
+                <a href="./index.html#3d-viewer" class="hover-trigger transition-opacity hover:opacity-60">3D Character</a>
+                <a href="./index.html#works" class="hover-trigger transition-opacity hover:opacity-60">Works</a>
+                <a href="./index.html#booth-assets" class="hover-trigger transition-opacity hover:opacity-60">Commercial</a>
+                <a href="./index.html" class="hover-trigger transition-opacity hover:opacity-60">Portfolio</a>
+            </div>
+            <!-- 한/영 언어 전환 토글 버튼 -->
+            <button id="lang-toggle" class="hover-trigger px-3 py-1.5 rounded-full border border-white/15 bg-white/5 text-stone-300 hover:border-brand-neon hover:text-brand-neon text-[11px] font-bold tracking-wider transition-colors">
+                EN
+            </button>
+            <a href="#inquiry" class="hover-trigger px-4 py-2 rounded-full bg-brand-neon text-black font-black text-[11px] tracking-wider hover:bg-white transition-colors">
+                <span data-ko="문의하기" data-en="Inquire">문의하기</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- 1. 히어로 섹션 -->
+    <header class="relative pt-40 pb-24 px-6 overflow-hidden">
+        <div class="grid-bg"></div>
+        <div class="max-w-6xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand-neon/30 bg-brand-neon/10 text-brand-neon text-xs font-bold tracking-wider mb-8">
+                <span class="w-2 h-2 rounded-full bg-brand-neon animate-pulse"></span>
+                <span data-ko="외주 · 커미션 · 프로젝트 협업 문의 가능" data-en="Open for Commissions & Freelance Projects">외주 · 커미션 · 프로젝트 협업 문의 가능</span>
+            </div>
+
+            <h1 class="text-4xl sm:text-6xl md:text-7xl font-black font-urbanist tracking-tighter leading-[1.05] mb-8">
+                3D Asset &amp; <span class="text-gradient">Virtual Pipeline</span><br>Commission
+            </h1>
+
+            <p class="max-w-2xl mx-auto text-stone-400 text-sm md:text-base leading-relaxed mb-10"
+               data-ko="Blender 모델링·리깅부터 Unity 실시간 기믹(Modular Avatar · Dynamic Bone · PhysBone · lilToon) 및 Warudo 송출 세팅까지 원스톱으로 제작합니다. 개인 버튜버 소품 커미션부터 기업·프로젝트 외주 협업까지 모두 가능합니다."
+               data-en="End-to-end 3D production from Blender modeling & rigging to Unity real-time gimmicks (Modular Avatar, Dynamic Bone, PhysBone, lilToon) and Warudo streaming setup. Available for VTuber commissions and studio projects.">
+                Blender 모델링·리깅부터 Unity 실시간 기믹(Modular Avatar · Dynamic Bone · PhysBone · lilToon) 및 Warudo 송출 세팅까지 원스톱으로 제작합니다. 개인 버튜버 소품 커미션부터 기업·프로젝트 외주 협업까지 모두 가능합니다.
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-2.5 text-stone-300">
+                <span class="tag bg-brand-card">Blender 3D</span>
+                <span class="tag bg-brand-card">Unity 2022 · VRChat SDK3</span>
+                <span class="tag bg-brand-card">Modular Avatar</span>
+                <span class="tag bg-brand-card">Warudo · VRM Ready</span>
+                <span class="tag bg-brand-card text-brand-neon border-brand-neon/30" data-ko="개인 방송 수익화 기본 포함" data-en="Personal Streaming Monetization Included">개인 방송 수익화 기본 포함</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. 서비스 메뉴 & 단가표 -->
+    <section class="py-20 px-6" id="pricing">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-14 text-center gs-fade">
+                <span class="text-brand-neon font-black tracking-widest text-xs uppercase block mb-3">Service &amp; Pricing</span>
+                <h2 class="text-3xl md:text-5xl font-black tracking-tight mb-4" data-ko="작업 메뉴 및 예상 단가" data-en="Commission Plans & Rates">작업 메뉴 및 예상 단가</h2>
+                <p class="text-stone-500 text-xs md:text-sm" data-ko="복잡도와 기믹 사양에 따라 상세 견적을 안내해 드립니다. (초기 오픈 기준가)" data-en="Final quote depends on asset complexity and gimmick scope.">복잡도와 기믹 사양에 따라 상세 견적을 안내해 드립니다. (초기 오픈 기준가)</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Plan A -->
+                <div class="plan-card gs-fade rounded-3xl border border-brand-border bg-brand-card p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="tag text-stone-400">PLAN A</span>
+                            <span class="text-xs font-bold text-stone-500" data-ko="작업 기간 1~3일" data-en="Turnaround: 1–3 days">작업 기간 1~3일</span>
+                        </div>
+                        <h3 class="text-2xl font-black mb-2" data-ko="아바타 소품 · Warudo 셋업" data-en="Avatar Prop & Warudo Setup">아바타 소품 · Warudo 셋업</h3>
+                        <p class="text-xs text-stone-400 mb-6 leading-relaxed" data-ko="구매하신 BOOTH 소품·의상 장착 및 버추얼 방송 송출 최적화 기술 대행" data-en="Technical setup for existing BOOTH assets, MA packing, and Warudo streaming optimization.">구매하신 BOOTH 소품·의상 장착 및 버추얼 방송 송출 최적화 기술 대행</p>
+
+                        <div class="mb-8 pb-6 border-b border-brand-border">
+                            <div class="text-3xl font-black font-urbanist text-white" data-ko="₩30,000 ~ ₩80,000" data-en="$30 ~ $75 USD">₩30,000 ~ ₩80,000</div>
+                            <div class="text-[11px] text-stone-500 mt-1" data-ko="해외 결제 기준 $30 ~ $75 USD / 항목별 견적" data-en="KRW ₩30,000 ~ ₩80,000 / per task scope">해외 결제 기준 $30 ~ $75 USD / 항목별 견적</div>
+                        </div>
+
+                        <ul class="space-y-3 text-sm text-stone-300 mb-8">
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-brand-neon mt-1 text-xs"></i><span data-ko="BOOTH 의상·소품 Modular Avatar 장착" data-en="Modular Avatar fitting for BOOTH props & outfits">BOOTH 의상·소품 Modular Avatar 장착</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-brand-neon mt-1 text-xs"></i><span data-ko="Warudo / VRM 송출용 변환 및 최적화" data-en="Warudo / VRM conversion & streaming optimization">Warudo / VRM 송출용 변환 및 최적화</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-brand-neon mt-1 text-xs"></i><span data-ko="Dynamic Bone · PhysBone 물리 흔들림 튜닝" data-en="Dynamic Bone / PhysBone physics tuning">Dynamic Bone · PhysBone 물리 흔들림 튜닝</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-brand-neon mt-1 text-xs"></i><span data-ko="ON/OFF 토글 메뉴 및 기본 파라미터 정리" data-en="Clean ON/OFF toggle menu & parameter setup">ON/OFF 토글 메뉴 및 기본 파라미터 정리</span></li>
+                        </ul>
+                    </div>
+                    <a href="#inquiry" class="hover-trigger w-full py-3.5 rounded-xl border border-brand-border text-center text-xs font-black uppercase tracking-wider hover:border-brand-neon hover:text-brand-neon transition-colors" data-ko="Plan A 문의하기" data-en="Request Plan A">Plan A 문의하기</a>
+                </div>
+
+                <!-- Plan B -->
+                <div class="plan-card gs-fade rounded-3xl border border-brand-border bg-brand-card p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="tag text-stone-400">PLAN B</span>
+                            <span class="text-xs font-bold text-stone-500" data-ko="작업 기간 3~5일" data-en="Turnaround: 3–5 days">작업 기간 3~5일</span>
+                        </div>
+                        <h3 class="text-2xl font-black mb-2" data-ko="커스텀 3D 방송 · 아바타 소품" data-en="Custom 3D Virtual Prop">커스텀 3D 방송 · 아바타 소품</h3>
+                        <p class="text-xs text-stone-400 mb-6 leading-relaxed" data-ko="방송용 마이크, 음료, 인형, 마스코트, 머리장식 등 맞춤형 3D 소품 제작" data-en="Bespoke 3D props such as mics, drinks, plushies, accessories, and headwear.">방송용 마이크, 음료, 인형, 마스코트, 머리장식 등 맞춤형 3D 소품 제작</p>
+
+                        <div class="mb-8 pb-6 border-b border-brand-border">
+                            <div class="text-3xl font-black font-urbanist text-white" data-ko="₩60,000 ~ ₩100,000" data-en="$50 ~ $85 USD">₩60,000 ~ ₩100,000</div>
+                            <div class="text-[11px] text-stone-500 mt-1" data-ko="해외 결제 기준 $50 ~ $85 USD / 단품 기준" data-en="KRW ₩60,000 ~ ₩100,000 / single prop">해외 결제 기준 $50 ~ $85 USD / 단품 기준</div>
+                        </div>
+
+                        <ul class="space-y-3 text-sm text-stone-300 mb-8">
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-brand-neon mt-1 text-xs"></i><span data-ko="Blender 맞춤 모델링 + UV · lilToon 텍스처링" data-en="Custom Blender modeling, UV & lilToon texturing">Blender 맞춤 모델링 + UV · lilToon 텍스처링</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-brand-neon mt-1 text-xs"></i><span data-ko="VRChat(MA) 또는 Warudo 1종 패키지 셋업" data-en="Ready-to-use VRChat (MA) or Warudo package">VRChat(MA) 또는 Warudo 1종 패키지 셋업</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-brand-neon mt-1 text-xs"></i><span data-ko="기본 물리 흔들림(Dynamic Bone/PhysBone) 1부위" data-en="1 basic physics bone chain included">기본 물리 흔들림(Dynamic Bone/PhysBone) 1부위</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-brand-neon mt-1 text-xs"></i><span data-ko="저폴리곤 최적화 및 간단 설치 가이드 제공" data-en="Optimized topology + simple setup guide">저폴리곤 최적화 및 간단 설치 가이드 제공</span></li>
+                        </ul>
+                    </div>
+                    <a href="#inquiry" class="hover-trigger w-full py-3.5 rounded-xl border border-brand-border text-center text-xs font-black uppercase tracking-wider hover:border-brand-neon hover:text-brand-neon transition-colors" data-ko="Plan B 문의하기" data-en="Request Plan B">Plan B 문의하기</a>
+                </div>
+
+                <!-- Plan C (시그니처 추천) -->
+                <div class="plan-card gs-fade rounded-3xl border border-brand-neon/50 bg-gradient-to-b from-brand-neon/10 to-brand-card p-8 flex flex-col justify-between relative overflow-hidden">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="tag bg-brand-neon text-black border-brand-neon">SIGNATURE · PLAN C</span>
+                            <span class="text-xs font-bold text-brand-neon" data-ko="작업 기간 5~10일" data-en="Turnaround: 5–10 days">작업 기간 5~10일</span>
+                        </div>
+                        <h3 class="text-2xl font-black mb-2" data-ko="인터랙션 · 기믹 3D 소품" data-en="Interactive & Gimmick 3D Prop">인터랙션 · 기믹 3D 소품</h3>
+                        <p class="text-xs text-stone-300 mb-6 leading-relaxed" data-ko="애니메이션·파티클·셰이더·효과음이 결합된 방송/VRChat 시그니처 기믹" data-en="Signature interactive props with animations, particles, custom shaders, and SFX.">애니메이션·파티클·셰이더·효과음이 결합된 방송/VRChat 시그니처 기믹</p>
+
+                        <div class="mb-8 pb-6 border-b border-brand-neon/20">
+                            <div class="text-3xl font-black font-urbanist text-brand-neon" data-ko="₩130,000 ~ ₩250,000+" data-en="$120 ~ $230+ USD">₩130,000 ~ ₩250,000+</div>
+                            <div class="text-[11px] text-stone-400 mt-1" data-ko="해외 결제 기준 $120 ~ $230+ USD / 복합 기믹 협의" data-en="KRW ₩130,000 ~ ₩250,000+ / complex gimmicks">해외 결제 기준 $120 ~ $230+ USD / 복합 기믹 협의</div>
+                        </div>
+
+                        <ul class="space-y-3 text-sm text-stone-200 mb-8">
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-star text-brand-neon mt-1 text-xs"></i><span data-ko="맞춤 3D 모델링 + 텍스처 + 전용 애니메이션" data-en="Custom 3D modeling, textures & animation">맞춤 3D 모델링 + 텍스처 + 전용 애니메이션</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-star text-brand-neon mt-1 text-xs"></i><span data-ko="Unity FX Animator · 파티클 · 유체 셰이더 · SFX" data-en="Unity FX Animator, particles, fluid shaders & SFX">Unity FX Animator · 파티클 · 유체 셰이더 · SFX</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-star text-brand-neon mt-1 text-xs"></i><span data-ko="접이식, 따르기, 발사, 랜덤 뽑기, 방송 리액션 등" data-en="Folding, pouring, firing, randomizer, stream reactions">접이식, 따르기, 발사, 랜덤 뽑기, 방송 리액션 등</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-star text-brand-neon mt-1 text-xs"></i><span data-ko="Quest/Pico 컨트롤러 조작 기준 무결점 MA 패킹" data-en="Controller-friendly VRChat (MA) or Warudo setup">Quest/Pico 컨트롤러 조작 기준 무결점 MA 패킹</span></li>
+                        </ul>
+                    </div>
+                    <a href="#inquiry" class="hover-trigger w-full py-3.5 rounded-xl bg-brand-neon text-black text-center text-xs font-black uppercase tracking-wider hover:bg-white transition-colors" data-ko="Plan C 문의하기" data-en="Request Plan C">Plan C 문의하기</a>
+                </div>
+            </div>
+
+            <!-- 추가 옵션 & 저작권 안내 -->
+            <div class="grid md:grid-cols-2 gap-6 mt-8">
+                <div class="gs-fade rounded-3xl border border-brand-border bg-brand-card p-8">
+                    <h3 class="text-lg font-black mb-5 flex items-center gap-2.5">
+                        <i class="fa-solid fa-sliders text-brand-neon"></i>
+                        <span data-ko="추가 옵션 (Add-ons)" data-en="Optional Add-ons">추가 옵션 (Add-ons)</span>
+                    </h3>
+                    <div class="space-y-3.5 text-sm">
+                        <div class="flex justify-between items-center pb-3 border-b border-brand-border/70">
+                            <span class="text-stone-300" data-ko="VRChat + Warudo 듀얼 플랫폼 동시 패킹" data-en="Dual-Platform Packaging (VRChat + Warudo)">VRChat + Warudo 듀얼 플랫폼 동시 패킹</span>
+                            <span class="font-bold text-brand-neon" data-ko="+₩20,000" data-en="+$20">+₩20,000</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-3 border-b border-brand-border/70">
+                            <span class="text-stone-300" data-ko="텍스처 컬러 바리에이션 추가 (1종당)" data-en="Extra Texture Color Variant (each)">텍스처 컬러 바리에이션 추가 (1종당)</span>
+                            <span class="font-bold text-brand-neon" data-ko="+₩10,000" data-en="+$10">+₩10,000</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-3 border-b border-brand-border/70">
+                            <span class="text-stone-300" data-ko="급행 마감 (48~72시간 내 우선 작업)" data-en="Rush Delivery (48–72 hours)">급행 마감 (48~72시간 내 우선 작업)</span>
+                            <span class="font-bold text-brand-neon">+40%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-stone-300" data-ko="포트폴리오 비공개 요청 (NDA)" data-en="Private / Non-Disclosure (No Showcase)">포트폴리오 비공개 요청 (NDA)</span>
+                            <span class="font-bold text-brand-neon">+30%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gs-fade rounded-3xl border border-brand-border bg-brand-card p-8">
+                    <h3 class="text-lg font-black mb-5 flex items-center gap-2.5">
+                        <i class="fa-solid fa-shield-halved text-brand-neon"></i>
+                        <span data-ko="저작권 · 상업적 이용권 안내" data-en="Usage Rights & Licensing">저작권 · 상업적 이용권 안내</span>
+                    </h3>
+                    <div class="space-y-4 text-sm text-stone-300 leading-relaxed">
+                        <div class="p-4 rounded-2xl bg-brand-neon/5 border border-brand-neon/20">
+                            <div class="font-bold text-brand-neon text-xs uppercase tracking-wider mb-1" data-ko="개인 방송 · SNS 수익화 — 기본 포함" data-en="Personal Streaming & Content — Included">개인 방송 · SNS 수익화 — 기본 포함</div>
+                            <p class="text-xs text-stone-300" data-ko="개인 버튜버 방송(치지직·숲·유튜브·트위치), 클립, VRChat 개인 사용은 추가 비용 없이 기본 포함됩니다." data-en="Personal VTuber streaming (YouTube/Twitch/etc.), monetized videos, and personal VRChat use are included at no extra charge.">개인 버튜버 방송(치지직·숲·유튜브·트위치), 클립, VRChat 개인 사용은 추가 비용 없이 기본 포함됩니다.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-white/[0.02] border border-brand-border">
+                            <div class="font-bold text-white text-xs uppercase tracking-wider mb-1" data-ko="기업 · MCN · 굿즈 · 재배포 상업권 — +100% (별도 협의)" data-en="Corporate / MCN / Merch / Redistribution — +100%">기업 · MCN · 굿즈 · 재배포 상업권 — +100% (별도 협의)</div>
+                            <p class="text-xs text-stone-400" data-ko="기업 소속 아티스트, 게임/프로젝트 외주, 2차 판매·배포, 프로젝트 원본(.blend) 양도는 별도 협의로 진행됩니다." data-en="Studio/agency projects, merchandise, resale/redistribution, or source file (.blend) buyout are quoted separately.">기업 소속 아티스트, 게임/프로젝트 외주, 2차 판매·배포, 프로젝트 원본(.blend) 양도는 별도 협의로 진행됩니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. 작업 진행 절차 & 규정 -->
+    <section class="py-20 px-6 bg-[#080808] border-y border-brand-border" id="process">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-14 text-center gs-fade">
+                <span class="text-brand-neon font-black tracking-widest text-xs uppercase block mb-3">Workflow &amp; Policy</span>
+                <h2 class="text-3xl md:text-5xl font-black tracking-tight" data-ko="진행 절차 및 수정 · 환불 규정" data-en="Process & Terms">진행 절차 및 수정 · 환불 규정</h2>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+                <div class="gs-fade rounded-2xl border border-brand-border bg-brand-card p-6">
+                    <span class="font-urbanist font-black text-3xl text-brand-neon/80 block mb-3">01</span>
+                    <h4 class="font-black text-base mb-2" data-ko="문의 및 견적 확정" data-en="Inquiry & Quote">문의 및 견적 확정</h4>
+                    <p class="text-xs text-stone-400 leading-relaxed" data-ko="레퍼런스 이미지, 사용 플랫폼(VRChat/Warudo), 희망 기믹과 납기를 확인한 뒤 견적을 확정합니다." data-en="Share references, target platform (VRChat/Warudo), desired gimmicks, and deadline to confirm the quote.">레퍼런스 이미지, 사용 플랫폼(VRChat/Warudo), 희망 기믹과 납기를 확인한 뒤 견적을 확정합니다.</p>
+                </div>
+                <div class="gs-fade rounded-2xl border border-brand-border bg-brand-card p-6">
+                    <span class="font-urbanist font-black text-3xl text-brand-neon/80 block mb-3">02</span>
+                    <h4 class="font-black text-base mb-2" data-ko="1차 컨펌 (모델링)" data-en="Check 1: Modeling">1차 컨펌 (모델링)</h4>
+                    <p class="text-xs text-stone-400 leading-relaxed" data-ko="전체 실루엣과 비율을 확인합니다. 이 단계에서 형태 수정은 최대 2회 무료로 진행됩니다." data-en="Review overall silhouette and proportions. Up to 2 free shape revisions included at this stage.">전체 실루엣과 비율을 확인합니다. 이 단계에서 형태 수정은 최대 2회 무료로 진행됩니다.</p>
+                </div>
+                <div class="gs-fade rounded-2xl border border-brand-border bg-brand-card p-6">
+                    <span class="font-urbanist font-black text-3xl text-brand-neon/80 block mb-3">03</span>
+                    <h4 class="font-black text-base mb-2" data-ko="2차 컨펌 (텍스처·기믹)" data-en="Check 2: Texture & Gimmick">2차 컨펌 (텍스처·기믹)</h4>
+                    <p class="text-xs text-stone-400 leading-relaxed" data-ko="채색과 Unity/Warudo 작동 영상을 공유합니다. 색감 및 미세 동작 조정 1회 무료입니다." data-en="Review textures and real-time Unity/Warudo gimmick preview video. 1 free minor tweak included.">채색과 Unity/Warudo 작동 영상을 공유합니다. 색감 및 미세 동작 조정 1회 무료입니다.</p>
+                </div>
+                <div class="gs-fade rounded-2xl border border-brand-border bg-brand-card p-6">
+                    <span class="font-urbanist font-black text-3xl text-brand-neon/80 block mb-3">04</span>
+                    <h4 class="font-black text-base mb-2" data-ko="최종 납품" data-en="Final Delivery">최종 납품</h4>
+                    <p class="text-xs text-stone-400 leading-relaxed" data-ko=".unitypackage(MA 적용) 또는 .warudo 파일과 간단한 설치 가이드를 함께 전달합니다." data-en="Receive clean .unitypackage (MA ready) and/or .warudo files with an easy setup guide.">.unitypackage(MA 적용) 또는 .warudo 파일과 간단한 설치 가이드를 함께 전달합니다.</p>
+                </div>
+            </div>
+
+            <div class="gs-fade rounded-2xl border border-brand-border bg-brand-card p-6 md:p-8 flex flex-col md:flex-row gap-6 md:items-center justify-between text-xs text-stone-400 leading-relaxed">
+                <div class="space-y-1.5">
+                    <div class="text-white font-bold text-sm" data-ko="환불 및 주의사항" data-en="Refund Policy & Notes">환불 및 주의사항</div>
+                    <p data-ko="• 환불 기준: 작업 착수 전 100% / 1차 컨펌 진행 후 50% / 2차 컨펌 이후에는 디지털 작업 특성상 환불이 어렵습니다." data-en="• Refunds: 100% before work starts / 50% after Modeling check / Non-refundable after Texture & Gimmick check.">• 환불 기준: 작업 착수 전 100% / 1차 컨펌 진행 후 50% / 2차 컨펌 이후에는 디지털 작업 특성상 환불이 어렵습니다.</p>
+                    <p data-ko="• 타인의 저작권을 침해하는 리핑·무단 추출 파일 수정 및 R-18/R-18G 콘텐츠는 작업하지 않습니다." data-en="• No ripped/unauthorized assets or R-18/R-18G content.">• 타인의 저작권을 침해하는 리핑·무단 추출 파일 수정 및 R-18/R-18G 콘텐츠는 작업하지 않습니다.</p>
+                </div>
+                <a href="https://nurigam.booth.pm/" target="_blank" rel="noopener noreferrer" class="hover-trigger shrink-0 px-6 py-3.5 rounded-full border border-brand-border bg-white/5 hover:bg-brand-neon hover:text-black font-black text-xs text-white transition-colors text-center">
+                    <i class="fa-solid fa-store mr-2"></i><span data-ko="BOOTH 출시작 퀄리티 보기" data-en="View Commercial BOOTH Works">BOOTH 출시작 퀄리티 보기</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 문의 양식 & 연락처 -->
+    <footer class="py-28 px-6 relative overflow-hidden" id="inquiry">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-12 gs-fade">
+                <span class="text-brand-neon font-black tracking-widest text-xs uppercase block mb-4">Start a Project</span>
+                <h2 class="text-4xl md:text-6xl font-black font-urbanist uppercase tracking-tighter mb-4">
+                    Ready to <span class="text-brand-neon">Collaborate?</span>
+                </h2>
+                <p class="text-stone-400 text-sm" data-ko="아래 문의 양식을 복사해 이메일로 보내주시면 보통 24시간 이내에 회신드립니다." data-en="Copy the quick template below and send it via email — replies usually within 24 hours.">아래 문의 양식을 복사해 이메일로 보내주시면 보통 24시간 이내에 회신드립니다.</p>
+            </div>
+
+            <!-- 복붙용 문의 양식 박스 -->
+            <div class="gs-fade rounded-3xl border border-brand-border bg-brand-card p-6 md:p-8 mb-10">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <span class="text-xs font-black uppercase tracking-wider text-brand-neon" data-ko="간편 문의 양식" data-en="Quick Inquiry Template">간편 문의 양식</span>
+                    <button id="copy-template-btn" class="hover-trigger px-4 py-2 rounded-full bg-brand-neon/10 border border-brand-neon/40 text-brand-neon hover:bg-brand-neon hover:text-black text-xs font-black transition-colors flex items-center gap-2">
+                        <i class="fa-regular fa-copy"></i>
+                        <span id="copy-template-label" data-ko="양식 복사하기" data-en="Copy Template">양식 복사하기</span>
+                    </button>
+                </div>
+                <pre id="inquiry-template" class="text-xs md:text-sm text-stone-300 font-sans whitespace-pre-wrap leading-relaxed bg-black/50 p-5 rounded-2xl border border-white/5">[외주 / 커미션 문의]
+1. 희망 플랜: (Plan A 셋업 / Plan B 단품 소품 / Plan C 기믹 소품 / 프로젝트 외주)
+2. 사용 플랫폼: (VRChat PC / Warudo / 둘 다 / 기타)
+3. 제작 내용 및 원하는 기믹: (레퍼런스 이미지나 링크 첨부)
+4. 희망 마감일: (예: 2주 이내 / 협의 가능)
+5. 용도: (개인 방송 및 VRC 사용 / 기업·상업용 / 비공개 여부)</pre>
+            </div>
+
+            <!-- 연락 버튼 모음 -->
+            <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 gs-fade">
+                <a href="mailto:66kk66kk@naver.com" class="cursor-pointer magnetic-wrap hover-trigger group" onclick="handleContactClick(event, '66kk66kk@naver.com')">
+                    <div class="px-8 py-4 rounded-full border border-brand-neon/50 bg-brand-neon text-black group-hover:bg-white transition-all duration-300 flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-envelope text-lg"></i>
+                        <span class="font-black text-sm md:text-base tracking-wide contact-text">66kk66kk@naver.com</span>
+                    </div>
+                </a>
+
+                <a href="./index.html" class="cursor-pointer magnetic-wrap hover-trigger group">
+                    <div class="px-8 py-4 rounded-full border border-brand-border bg-brand-card group-hover:border-brand-neon group-hover:text-brand-neon transition-all duration-300 flex items-center justify-center gap-3">
+                        <i class="fa-solid fa-arrow-left text-sm"></i>
+                        <span class="font-black text-sm md:text-base tracking-wide" data-ko="포트폴리오로 돌아가기" data-en="Back to Portfolio">포트폴리오로 돌아가기</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="mt-24 pt-10 border-t border-brand-border flex flex-col md:flex-row justify-between items-center gap-4 text-stone-600 text-xs font-bold uppercase tracking-widest">
+                <p>© 2026 KIM SUNG HO. All Rights Reserved.</p>
+                <p>3D &amp; Virtual Technical Artist</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 1. 부드러운 스크롤 (Lenis)
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smooth: true,
+        });
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // 2. 상단 스크롤 진행 바
+        gsap.registerPlugin(ScrollTrigger);
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+        });
+
+        // 3. 커스텀 커서 (PC 환경 전용)
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+        const isTouchDevice = () => window.matchMedia("(pointer: coarse)").matches;
+
+        window.addEventListener('mousemove', (e) => {
+            if (isTouchDevice()) return;
+            gsap.to(cursorDot, { x: e.clientX, y: e.clientY, duration: 0 });
+            gsap.to(cursorOutline, { x: e.clientX, y: e.clientY, duration: 0.5, ease: 'power3.out' });
+        });
+
+        document.querySelectorAll('.hover-trigger, a, button, .cursor-pointer').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                if (isTouchDevice()) return;
+                cursorOutline.style.width = '60px';
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.borderColor = '#deff9a';
+                cursorOutline.style.backgroundColor = 'rgba(222, 255, 154, 0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                if (isTouchDevice()) return;
+                cursorOutline.style.width = '40px';
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.borderColor = 'rgba(222, 255, 154, 0.4)';
+                cursorOutline.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // 4. 스크롤 등장 애니메이션
+        gsap.utils.toArray('.gs-fade').forEach(el => {
+            gsap.fromTo(el,
+                { opacity: 0, y: 24 },
+                { scrollTrigger: { trigger: el, start: "top 95%", once: true }, opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }
+            );
+        });
+
+        // 5. 마그네틱 버튼 효과
+        document.querySelectorAll('.magnetic-wrap').forEach(wrap => {
+            wrap.addEventListener('mousemove', (e) => {
+                if (isTouchDevice()) return;
+                const rect = wrap.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                gsap.to(wrap, { x: x * 0.2, y: y * 0.2, duration: 0.4, ease: 'power2.out' });
+            });
+            wrap.addEventListener('mouseleave', () => {
+                if (isTouchDevice()) return;
+                gsap.to(wrap, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1, 0.3)' });
+            });
+        });
+
+        // 6. 한/영 언어 전환 기능
+        let currentLang = 'ko';
+        const langToggleBtn = document.getElementById('lang-toggle');
+        const templateBox = document.getElementById('inquiry-template');
+
+        const templates = {
+            ko: `[외주 / 커미션 문의]
+1. 희망 플랜: (Plan A 셋업 / Plan B 단품 소품 / Plan C 기믹 소품 / 프로젝트 외주)
+2. 사용 플랫폼: (VRChat PC / Warudo / 둘 다 / 기타)
+3. 제작 내용 및 원하는 기믹: (레퍼런스 이미지나 링크 첨부)
+4. 희망 마감일: (예: 2주 이내 / 협의 가능)
+5. 용도: (개인 방송 및 VRC 사용 / 기업·상업용 / 비공개 여부)`,
+            en: `[Commission / Project Inquiry]
+1. Desired Plan: (Plan A Setup / Plan B Custom Prop / Plan C Interactive Gimmick / Studio Project)
+2. Target Platform: (VRChat PC / Warudo / Both / Other)
+3. Asset Details & Gimmicks: (Please attach reference images or links)
+4. Preferred Deadline: (e.g. Within 2 weeks / Flexible)
+5. Usage Type: (Personal Streaming & VRC / Commercial / NDA)`
+        };
+
+        langToggleBtn.addEventListener('click', () => {
+            currentLang = currentLang === 'ko' ? 'en' : 'ko';
+            langToggleBtn.innerText = currentLang === 'ko' ? 'EN' : 'KR';
+            document.documentElement.lang = currentLang;
+
+            document.querySelectorAll('[data-ko][data-en]').forEach(el => {
+                el.innerText = el.getAttribute(`data-${currentLang}`);
+            });
+            templateBox.innerText = templates[currentLang];
+        });
+
+        // 7. 문의 양식 복사 기능
+        const copyTemplateBtn = document.getElementById('copy-template-btn');
+        const copyTemplateLabel = document.getElementById('copy-template-label');
+        copyTemplateBtn.addEventListener('click', () => {
+            const text = templateBox.innerText;
+            copyToClipboard(text);
+            copyTemplateLabel.innerText = currentLang === 'ko' ? '복사 완료!' : 'Copied!';
+            setTimeout(() => {
+                copyTemplateLabel.innerText = currentLang === 'ko' ? '양식 복사하기' : 'Copy Template';
+            }, 2000);
+        });
+
+        // 8. 이메일 원클릭 복사 기능
+        function handleContactClick(e, value) {
+            e.preventDefault();
+            copyToClipboard(value);
+            const textSpan = e.currentTarget.querySelector('.contact-text');
+            if (textSpan) {
+                textSpan.innerText = currentLang === 'ko' ? '이메일 복사 완료!' : 'Email Copied!';
+                setTimeout(() => { textSpan.innerText = value; }, 2000);
+            }
+        }
+
+        function copyToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text);
+            } else {
+                const tempInput = document.createElement("input");
+                tempInput.value = text;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand("copy");
+                document.body.removeChild(tempInput);
+            }
+        }
+    </script>
+</body>
+</html>
