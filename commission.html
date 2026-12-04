@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>외주 · 커미션 안내 | KIM SUNG HO — 3D & Virtual Technical Artist</title>
+    <title>커미션 · 외주 안내 | NURIGAM (누리감) — 3D Asset &amp; Virtual Gimmick</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&family=Pretendard:wght@100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <!-- 외부 라이브러리 (기존 index.html과 동일) -->
+    <!-- 외부 라이브러리 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
@@ -38,7 +38,7 @@
     </script>
 
     <style>
-        /* 기본 배경 및 커서 스타일 (index.html과 통일) */
+        /* 기본 다크 테마 및 커서 스타일 */
         body { background-color: #050505; color: #f5f5f5; cursor: default; overflow-x: hidden; }
         ::-webkit-scrollbar { display: none; }
 
@@ -101,30 +101,29 @@
         a, button, .hover-trigger, .cursor-pointer { cursor: pointer; }
     </style>
 </head>
-<body class="antialiased">
+<body class="antialiased" id="top">
 
     <div class="scroll-progress" id="progress-bar"></div>
     <div id="cursor-dot"></div>
     <div id="cursor-outline"></div>
     <div class="noise-overlay"></div>
 
-    <!-- 상단 네비게이션 (index.html과 동일한 구조) -->
+    <!-- 상단 네비게이션 (누리감 단독 브랜드 구성) -->
     <nav class="fixed top-0 w-full z-40 px-6 py-6 flex justify-between items-center bg-black/60 backdrop-blur-md border-b border-white/5">
-        <a href="./index.html" class="font-urbanist font-black text-2xl tracking-tighter hover-trigger">KSH<span class="text-brand-neon">.</span></a>
+        <a href="#top" class="font-urbanist font-black text-2xl tracking-tighter hover-trigger">NURIGAM<span class="text-brand-neon">.</span></a>
         <div class="flex items-center gap-4 md:gap-6 text-xs md:text-sm font-bold uppercase tracking-widest">
             <div class="hidden md:flex gap-6 items-center">
-                <a href="./index.html#showreel" class="hover-trigger transition-opacity hover:opacity-60">Showreel</a>
-                <a href="./index.html#3d-viewer" class="hover-trigger transition-opacity hover:opacity-60">3D Character</a>
-                <a href="./index.html#works" class="hover-trigger transition-opacity hover:opacity-60">Works</a>
-                <a href="./index.html#booth-assets" class="hover-trigger transition-opacity hover:opacity-60">Commercial</a>
-                <a href="./index.html" class="hover-trigger transition-opacity hover:opacity-60">Portfolio</a>
+                <a href="#pricing" class="hover-trigger transition-opacity hover:opacity-60">Pricing</a>
+                <a href="#process" class="hover-trigger transition-opacity hover:opacity-60">Process</a>
+                <a href="#inquiry" class="hover-trigger transition-opacity hover:opacity-60">Contact</a>
+                <a href="https://nurigam.booth.pm/" target="_blank" rel="noopener noreferrer" class="hover-trigger transition-opacity hover:opacity-60 text-brand-neon">BOOTH Shop</a>
             </div>
             <!-- 한/영 언어 전환 토글 버튼 -->
             <button id="lang-toggle" class="hover-trigger px-3 py-1.5 rounded-full border border-white/15 bg-white/5 text-stone-300 hover:border-brand-neon hover:text-brand-neon text-[11px] font-bold tracking-wider transition-colors">
                 EN
             </button>
             <a href="#inquiry" class="hover-trigger px-4 py-2 rounded-full bg-brand-neon text-black font-black text-[11px] tracking-wider hover:bg-white transition-colors">
-                <span data-ko="문의하기" data-en="Inquire">문의하기</span>
+                <span data-ko="커미션 문의" data-en="Inquire">커미션 문의</span>
             </a>
         </div>
     </nav>
@@ -135,17 +134,17 @@
         <div class="max-w-6xl mx-auto text-center">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-brand-neon/30 bg-brand-neon/10 text-brand-neon text-xs font-bold tracking-wider mb-8">
                 <span class="w-2 h-2 rounded-full bg-brand-neon animate-pulse"></span>
-                <span data-ko="외주 · 커미션 · 프로젝트 협업 문의 가능" data-en="Open for Commissions & Freelance Projects">외주 · 커미션 · 프로젝트 협업 문의 가능</span>
+                <span data-ko="누리감 (NURIGAM) · 3D 소품 & 기믹 커미션 오픈" data-en="NURIGAM · Open for 3D Prop & Gimmick Commissions">누리감 (NURIGAM) · 3D 소품 &amp; 기믹 커미션 오픈</span>
             </div>
 
             <h1 class="text-4xl sm:text-6xl md:text-7xl font-black font-urbanist tracking-tighter leading-[1.05] mb-8">
-                3D Asset &amp; <span class="text-gradient">Virtual Pipeline</span><br>Commission
+                3D Virtual Prop &amp; <span class="text-gradient">Gimmick</span><br>Commission
             </h1>
 
             <p class="max-w-2xl mx-auto text-stone-400 text-sm md:text-base leading-relaxed mb-10"
-               data-ko="Blender 모델링·리깅부터 Unity 실시간 기믹(Modular Avatar · Dynamic Bone · PhysBone · lilToon) 및 Warudo 송출 세팅까지 원스톱으로 제작합니다. 개인 버튜버 소품 커미션부터 기업·프로젝트 외주 협업까지 모두 가능합니다."
-               data-en="End-to-end 3D production from Blender modeling & rigging to Unity real-time gimmicks (Modular Avatar, Dynamic Bone, PhysBone, lilToon) and Warudo streaming setup. Available for VTuber commissions and studio projects.">
-                Blender 모델링·리깅부터 Unity 실시간 기믹(Modular Avatar · Dynamic Bone · PhysBone · lilToon) 및 Warudo 송출 세팅까지 원스톱으로 제작합니다. 개인 버튜버 소품 커미션부터 기업·프로젝트 외주 협업까지 모두 가능합니다.
+               data-ko="Blender 맞춤 모델링부터 Unity 실시간 기믹(Modular Avatar · Dynamic Bone · PhysBone · lilToon) 및 Warudo 송출 세팅까지 원스톱으로 제작합니다. VRChat 아바타 소품 및 버튜버 방송용 커스텀 기믹 의뢰를 받고 있습니다."
+               data-en="One-stop 3D virtual prop production from custom Blender modeling to Unity real-time gimmicks (Modular Avatar, Dynamic Bone, PhysBone, lilToon) and Warudo setup. Open for VRChat and VTuber commissions.">
+                Blender 맞춤 모델링부터 Unity 실시간 기믹(Modular Avatar · Dynamic Bone · PhysBone · lilToon) 및 Warudo 송출 세팅까지 원스톱으로 제작합니다. VRChat 아바타 소품 및 버튜버 방송용 커스텀 기믹 의뢰를 받고 있습니다.
             </p>
 
             <div class="flex flex-wrap justify-center gap-2.5 text-stone-300">
@@ -164,7 +163,7 @@
             <div class="mb-14 text-center gs-fade">
                 <span class="text-brand-neon font-black tracking-widest text-xs uppercase block mb-3">Service &amp; Pricing</span>
                 <h2 class="text-3xl md:text-5xl font-black tracking-tight mb-4" data-ko="작업 메뉴 및 예상 단가" data-en="Commission Plans & Rates">작업 메뉴 및 예상 단가</h2>
-                <p class="text-stone-500 text-xs md:text-sm" data-ko="복잡도와 기믹 사양에 따라 상세 견적을 안내해 드립니다. (초기 오픈 기준가)" data-en="Final quote depends on asset complexity and gimmick scope.">복잡도와 기믹 사양에 따라 상세 견적을 안내해 드립니다. (초기 오픈 기준가)</p>
+                <p class="text-stone-500 text-xs md:text-sm" data-ko="복잡도와 기믹 사양에 따라 상세 견적을 안내해 드립니다. (오픈 기준가)" data-en="Final quote depends on asset complexity and gimmick scope.">복잡도와 기믹 사양에 따라 상세 견적을 안내해 드립니다. (오픈 기준가)</p>
             </div>
 
             <div class="grid md:grid-cols-3 gap-6">
@@ -329,19 +328,19 @@
                     <p data-ko="• 타인의 저작권을 침해하는 리핑·무단 추출 파일 수정 및 R-18/R-18G 콘텐츠는 작업하지 않습니다." data-en="• No ripped/unauthorized assets or R-18/R-18G content.">• 타인의 저작권을 침해하는 리핑·무단 추출 파일 수정 및 R-18/R-18G 콘텐츠는 작업하지 않습니다.</p>
                 </div>
                 <a href="https://nurigam.booth.pm/" target="_blank" rel="noopener noreferrer" class="hover-trigger shrink-0 px-6 py-3.5 rounded-full border border-brand-border bg-white/5 hover:bg-brand-neon hover:text-black font-black text-xs text-white transition-colors text-center">
-                    <i class="fa-solid fa-store mr-2"></i><span data-ko="BOOTH 출시작 퀄리티 보기" data-en="View Commercial BOOTH Works">BOOTH 출시작 퀄리티 보기</span>
+                    <i class="fa-solid fa-store mr-2"></i><span data-ko="누리감 BOOTH 출시작 보기" data-en="View NURIGAM BOOTH Works">누리감 BOOTH 출시작 보기</span>
                 </a>
             </div>
         </div>
     </section>
 
-    <!-- 4. 문의 양식 & 연락처 -->
+    <!-- 4. 문의 양식 & 연락처 (누리감 전용 Gmail) -->
     <footer class="py-28 px-6 relative overflow-hidden" id="inquiry">
         <div class="max-w-4xl mx-auto">
             <div class="text-center mb-12 gs-fade">
-                <span class="text-brand-neon font-black tracking-widest text-xs uppercase block mb-4">Start a Project</span>
+                <span class="text-brand-neon font-black tracking-widest text-xs uppercase block mb-4">Contact NURIGAM</span>
                 <h2 class="text-4xl md:text-6xl font-black font-urbanist uppercase tracking-tighter mb-4">
-                    Ready to <span class="text-brand-neon">Collaborate?</span>
+                    Start Your <span class="text-brand-neon">Custom Asset</span>
                 </h2>
                 <p class="text-stone-400 text-sm" data-ko="아래 문의 양식을 복사해 이메일로 보내주시면 보통 24시간 이내에 회신드립니다." data-en="Copy the quick template below and send it via email — replies usually within 24 hours.">아래 문의 양식을 복사해 이메일로 보내주시면 보통 24시간 이내에 회신드립니다.</p>
             </div>
@@ -355,8 +354,8 @@
                         <span id="copy-template-label" data-ko="양식 복사하기" data-en="Copy Template">양식 복사하기</span>
                     </button>
                 </div>
-                <pre id="inquiry-template" class="text-xs md:text-sm text-stone-300 font-sans whitespace-pre-wrap leading-relaxed bg-black/50 p-5 rounded-2xl border border-white/5">[외주 / 커미션 문의]
-1. 희망 플랜: (Plan A 셋업 / Plan B 단품 소품 / Plan C 기믹 소품 / 프로젝트 외주)
+                <pre id="inquiry-template" class="text-xs md:text-sm text-stone-300 font-sans whitespace-pre-wrap leading-relaxed bg-black/50 p-5 rounded-2xl border border-white/5">[누리감 3D 커미션 문의]
+1. 희망 플랜: (Plan A 셋업 / Plan B 단품 소품 / Plan C 기믹 소품 / 기타)
 2. 사용 플랫폼: (VRChat PC / Warudo / 둘 다 / 기타)
 3. 제작 내용 및 원하는 기믹: (레퍼런스 이미지나 링크 첨부)
 4. 희망 마감일: (예: 2주 이내 / 협의 가능)
@@ -365,24 +364,24 @@
 
             <!-- 연락 버튼 모음 -->
             <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 gs-fade">
-                <a href="mailto:66kk66kk@naver.com" class="cursor-pointer magnetic-wrap hover-trigger group" onclick="handleContactClick(event, '66kk66kk@naver.com')">
+                <a href="mailto:nur19am@gmail.com" class="cursor-pointer magnetic-wrap hover-trigger group" onclick="handleContactClick(event, 'nur19am@gmail.com')">
                     <div class="px-8 py-4 rounded-full border border-brand-neon/50 bg-brand-neon text-black group-hover:bg-white transition-all duration-300 flex items-center justify-center gap-3">
                         <i class="fa-solid fa-envelope text-lg"></i>
-                        <span class="font-black text-sm md:text-base tracking-wide contact-text">66kk66kk@naver.com</span>
+                        <span class="font-black text-sm md:text-base tracking-wide contact-text">nur19am@gmail.com</span>
                     </div>
                 </a>
 
-                <a href="./index.html" class="cursor-pointer magnetic-wrap hover-trigger group">
+                <a href="https://nurigam.booth.pm/" target="_blank" rel="noopener noreferrer" class="cursor-pointer magnetic-wrap hover-trigger group">
                     <div class="px-8 py-4 rounded-full border border-brand-border bg-brand-card group-hover:border-brand-neon group-hover:text-brand-neon transition-all duration-300 flex items-center justify-center gap-3">
-                        <i class="fa-solid fa-arrow-left text-sm"></i>
-                        <span class="font-black text-sm md:text-base tracking-wide" data-ko="포트폴리오로 돌아가기" data-en="Back to Portfolio">포트폴리오로 돌아가기</span>
+                        <i class="fa-solid fa-store text-sm"></i>
+                        <span class="font-black text-sm md:text-base tracking-wide" data-ko="BOOTH 상점 바로가기" data-en="Visit BOOTH Shop">BOOTH 상점 바로가기</span>
                     </div>
                 </a>
             </div>
 
             <div class="mt-24 pt-10 border-t border-brand-border flex flex-col md:flex-row justify-between items-center gap-4 text-stone-600 text-xs font-bold uppercase tracking-widest">
-                <p>© 2026 KIM SUNG HO. All Rights Reserved.</p>
-                <p>3D &amp; Virtual Technical Artist</p>
+                <p>© 2026 NURIGAM (nur19am). All Rights Reserved.</p>
+                <p>3D Asset &amp; Virtual Gimmick Studio</p>
             </div>
         </div>
     </footer>
@@ -466,14 +465,14 @@
         const templateBox = document.getElementById('inquiry-template');
 
         const templates = {
-            ko: `[외주 / 커미션 문의]
-1. 희망 플랜: (Plan A 셋업 / Plan B 단품 소품 / Plan C 기믹 소품 / 프로젝트 외주)
+            ko: `[누리감 3D 커미션 문의]
+1. 희망 플랜: (Plan A 셋업 / Plan B 단품 소품 / Plan C 기믹 소품 / 기타)
 2. 사용 플랫폼: (VRChat PC / Warudo / 둘 다 / 기타)
 3. 제작 내용 및 원하는 기믹: (레퍼런스 이미지나 링크 첨부)
 4. 희망 마감일: (예: 2주 이내 / 협의 가능)
 5. 용도: (개인 방송 및 VRC 사용 / 기업·상업용 / 비공개 여부)`,
-            en: `[Commission / Project Inquiry]
-1. Desired Plan: (Plan A Setup / Plan B Custom Prop / Plan C Interactive Gimmick / Studio Project)
+            en: `[NURIGAM 3D Commission Inquiry]
+1. Desired Plan: (Plan A Setup / Plan B Custom Prop / Plan C Interactive Gimmick / Other)
 2. Target Platform: (VRChat PC / Warudo / Both / Other)
 3. Asset Details & Gimmicks: (Please attach reference images or links)
 4. Preferred Deadline: (e.g. Within 2 weeks / Flexible)
